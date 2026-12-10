@@ -37,3 +37,23 @@ test('summarizes the fixture stack without posting a comment', async () => {
   assert.match(md, /-\/\+ terraform_data\.service/);
   assert.match(md, /`empty`/);
 });
+
+test('fail-on-destroy fails the step after writing the outputs', async () => {
+  const tmp = await mkdtemp(path.join(tmpdir(), 'tps-'));
+  const output = path.join(tmp, 'output');
+  await writeFile(output, '');
+
+  const err = await run(process.execPath, [path.join(root, 'src/main.js')], {
+    env: {
+      ...process.env,
+      'INPUT_PLAN-DIR': path.join(root, 'test/fixtures/stack'),
+      INPUT_COMMENT: 'false',
+      'INPUT_FAIL-ON-DESTROY': 'true',
+      GITHUB_OUTPUT: output,
+    },
+  }).catch((e) => e);
+
+  assert.equal(err.code, 1);
+  assert.match(err.stdout, /::error::The plan destroys or replaces resources in: app\./);
+  assert.match(await readFile(output, 'utf8'), /has-destroys<<EOF_\w+\ntrue\n/);
+});

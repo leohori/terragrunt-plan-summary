@@ -45,3 +45,14 @@ jobs:
         run: |
           test "$HAS_CHANGES" = true
           test "$CHANGED_UNITS" = '["app","network"]'
+      - id: gate
+        uses: ./
+        continue-on-error: true
+        with:
+          plan-dir: test/fixtures/stack
+          comment: 'false'
+          fail-on-destroy: 'true'
+      - name: Check that fail-on-destroy failed the step
+        env:
+          OUTCOME: ${{ steps.gate.outcome }}
+        run: test "$OUTCOME" = failure
