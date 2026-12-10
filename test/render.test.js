@@ -57,3 +57,15 @@ test('shows output-only changes, moves and forgets', () => {
   assert.match(body, /\. +a\.gone  \(removed from state only\)/);
   assert.match(body, /~   output\.url/);
 });
+
+test('shows the Terraform version and the unchanged resource count', () => {
+  const plan = (version, actions) => summarizePlan({
+    terraform_version: version,
+    resource_changes: actions.map((a, i) => ({ address: `r.r${i}`, change: { actions: a } })),
+  });
+  const same = render([{ unit: 'a', summary: plan('1.12.2', [['create'], ['no-op']]) }, { unit: 'b', summary: plan('1.12.2', [['no-op']]) }], opts);
+  assert.match(same, /<sub>Terraform 1\.12\.2 · 2 resources without changes<\/sub>/);
+
+  const mixed = render([{ unit: 'a', summary: plan('1.12.2', [['no-op']]) }, { unit: 'b', summary: plan('1.9.0', [['no-op']]) }], opts);
+  assert.match(mixed, /Mixed Terraform versions: 1\.12\.2, 1\.9\.0 · 2 resources without changes/);
+});

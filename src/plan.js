@@ -32,12 +32,13 @@ function resourceAction(rc) {
 }
 
 export function summarizePlan(plan) {
-  const summary = { resources: [], errored: Boolean(plan.errored) };
+  const summary = { resources: [], unchanged: 0, terraformVersion: plan.terraform_version ?? null, errored: Boolean(plan.errored) };
   for (const a of ACTIONS) summary[a] = 0;
 
   for (const rc of plan.resource_changes ?? []) {
     if (rc.mode === 'data') continue;
     const action = resourceAction(rc);
+    if (action === 'no-op') summary.unchanged += 1;
     if (!ACTIONS.includes(action)) continue;
     summary[action] += 1;
     summary.resources.push({ address: rc.address, action, from: action === 'move' ? rc.previous_address : undefined });

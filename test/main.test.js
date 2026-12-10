@@ -36,6 +36,7 @@ test('summarizes the fixture stack without posting a comment', async () => {
   assert.match(md, /\*\*2\*\* of 3 units have changes/);
   assert.match(md, /-\/\+ terraform_data\.service/);
   assert.match(md, /`empty`/);
+  assert.match(md, /Terraform 1\.12\.2 · 3 resources without changes/);
 });
 
 test('fail-on-destroy fails the step after writing the outputs', async () => {
