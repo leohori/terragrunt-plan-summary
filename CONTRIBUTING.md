@@ -22,4 +22,4 @@ npm test
 
 - One change per pull request, with a clear title.
 - Describe what changes for users. If an input, an output or the comment format changes, update the README.
-- CI runs the tests and a self-test that posts the comment on your pull request.
+- CI runs the tests on every pull request. The self-test, which posts the summary comment, runs only for branches in this repository, because pull requests from forks get a read-only token.
