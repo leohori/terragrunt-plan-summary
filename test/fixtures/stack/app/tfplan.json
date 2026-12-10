@@ -1,0 +1,39 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.12.2",
+  "resource_changes": [
+    {
+      "address": "terraform_data.old_queue",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "old_queue",
+      "change": {
+        "actions": [
+          "delete"
+        ]
+      },
+      "action_reason": "delete_because_no_resource_config"
+    },
+    {
+      "address": "terraform_data.service",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "service",
+      "change": {
+        "actions": [
+          "delete",
+          "create"
+        ]
+      },
+      "action_reason": "replace_because_cannot_update"
+    }
+  ],
+  "output_changes": {
+    "endpoint": {
+      "actions": [
+        "create"
+      ]
+    }
+  },
+  "errored": false
+}

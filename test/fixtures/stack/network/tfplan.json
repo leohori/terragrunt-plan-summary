@@ -1,0 +1,51 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.12.2",
+  "resource_changes": [
+    {
+      "address": "terraform_data.subnet_a",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "subnet_a",
+      "change": {
+        "actions": [
+          "no-op"
+        ]
+      }
+    },
+    {
+      "address": "terraform_data.subnet_b",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "subnet_b",
+      "change": {
+        "actions": [
+          "update"
+        ]
+      }
+    },
+    {
+      "address": "terraform_data.subnet_c",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "subnet_c",
+      "change": {
+        "actions": [
+          "create"
+        ]
+      }
+    },
+    {
+      "address": "terraform_data.vpc",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "vpc",
+      "change": {
+        "actions": [
+          "no-op"
+        ]
+      }
+    }
+  ],
+  "errored": false
+}

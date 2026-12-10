@@ -1,0 +1,105 @@
+# Terragrunt Plan Summary
+
+A GitHub Action that turns a `terragrunt run --all plan` into one pull request comment: a table of the units with changes, a warning when something is destroyed or replaced, and the resource and output changes of each unit. Imports, moves and `removed` blocks count as changes too. The comment is updated on every push instead of piling up.
+
+```
+| Unit                  | Add | Change | Replace | Destroy | Import / Move / Forget |
+| --------------------- | --: | -----: | ------: | ------: | ---------------------: |
+| `app` ⚠️ (1 output)    |   0 |      0 |       1 |       1 |                      0 |
+| `network`             |   1 |      1 |       0 |       0 |                      0 |
+```
+
+It reads the JSON plans that Terragrunt writes with `--json-out-dir`, so it does not depend on parsing log output. It has no runtime dependencies.
+
+## Usage
+
+```yaml
+permissions:
+  contents: read
+  pull-requests: write
+
+steps:
+  - uses: actions/checkout@v7
+
+  # ... set up Terraform, Terragrunt and cloud credentials ...
+
+  - name: Plan
+    working-directory: live/dev
+    run: terragrunt run --all --non-interactive plan --json-out-dir "$RUNNER_TEMP/plans"
+
+  - uses: leohori/terragrunt-plan-summary@v0
+    with:
+      plan-dir: ${{ runner.temp }}/plans
+```
+
+On older Terragrunt versions (for example 0.67), use `terragrunt run-all plan --terragrunt-json-out-dir <dir>`.
+
+### Several stacks in one PR
+
+Give each stack its own `header`, so each one keeps its own comment:
+
+```yaml
+  - uses: leohori/terragrunt-plan-summary@v0
+    with:
+      plan-dir: ${{ runner.temp }}/plans-prod
+      header: prod
+      title: Terragrunt plan (prod)
+```
+
+### Block a merge on destroys
+
+Add `labeled` and `unlabeled` to the trigger, so adding the label re-runs the check:
+
+```yaml
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+# ...
+
+  - id: plan-summary
+    uses: leohori/terragrunt-plan-summary@v0
+    with:
+      plan-dir: ${{ runner.temp }}/plans
+
+  - if: steps.plan-summary.outputs.has-destroys == 'true' && !contains(github.event.pull_request.labels.*.name, 'allow-destroy')
+    run: |
+      echo "::error::This plan destroys resources. Add the allow-destroy label to proceed."
+      exit 1
+```
+
+## Inputs
+
+| Name | Default | Description |
+| --- | --- | --- |
+| `plan-dir` | required | Directory passed to `--json-out-dir`. Each plan file below it is one unit. |
+| `plan-file-name` | `tfplan.json` | Name of the JSON plan files. |
+| `title` | `Terragrunt plan` | Heading of the comment. |
+| `header` | `''` | Keeps a separate comment per stack. |
+| `comment` | `true` | With `false`, only the job summary is written. |
+| `comment-author` | `github-actions[bot]` | Login that owns the comment. Only its comments are updated; set it when `github-token` is a PAT or an App token. |
+| `github-token` | `github.token` | Needs `pull-requests: write`. |
+
+## Outputs
+
+| Name | Description |
+| --- | --- |
+| `has-changes` | `true` when at least one unit has resource or output changes. |
+| `has-destroys` | `true` when at least one unit destroys or replaces a resource. |
+| `changed-units` | JSON array of the units with changes. |
+
+The summary is also written to the job summary, including on `push` events where there is no PR to comment on. A comment is capped at 65,536 characters, so a very large plan is truncated in the comment but kept whole in the job summary.
+
+`@v0` follows the latest `v0.x.y` release. Pin a commit SHA if you prefer.
+
+## Development
+
+```bash
+npm test
+```
+
+The fixtures in `test/fixtures/stack` come from a real `terragrunt run --all plan --json-out-dir` over `terraform_data` resources, trimmed to the fields the action reads.
+
+## License
+
+MIT

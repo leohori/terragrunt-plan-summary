@@ -1,0 +1,5 @@
+node_modules/
+.terragrunt-cache/
+.terraform/
+*.tfplan
+.DS_Store

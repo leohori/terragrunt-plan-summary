@@ -1,0 +1,41 @@
+name: Terragrunt Plan Summary
+description: Summarize a Terragrunt run --all plan in one pull request comment, updated on every push.
+author: leohori
+branding:
+  icon: layers
+  color: purple
+
+inputs:
+  plan-dir:
+    description: Directory passed to Terragrunt's --json-out-dir. Every plan file below it is one unit.
+    required: true
+  plan-file-name:
+    description: Name of the JSON plan files to read.
+    default: tfplan.json
+  title:
+    description: Heading of the comment.
+    default: Terragrunt plan
+  header:
+    description: Optional key that keeps a separate comment per stack, e.g. the environment name.
+    default: ''
+  comment:
+    description: Post or update the PR comment. With false, only the job summary is written.
+    default: 'true'
+  comment-author:
+    description: Login that owns the comment to update. Change it when github-token is a PAT or a GitHub App token.
+    default: github-actions[bot]
+  github-token:
+    description: Token used to write the comment. Needs pull-requests write.
+    default: ${{ github.token }}
+
+outputs:
+  has-changes:
+    description: true when at least one unit has resource or output changes.
+  has-destroys:
+    description: true when at least one unit destroys or replaces a resource.
+  changed-units:
+    description: JSON array of the units with changes.
+
+runs:
+  using: node24
+  main: src/main.js

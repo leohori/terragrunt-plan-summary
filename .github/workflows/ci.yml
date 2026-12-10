@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions: {}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npm test
+
+  # Runs the action against the fixture plans and comments on the PR.
+  self-test:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: summary
+        uses: ./
+        with:
+          plan-dir: test/fixtures/stack
+          header: self-test
+          title: Terragrunt plan (fixtures)
+      - name: Check outputs
+        env:
+          HAS_CHANGES: ${{ steps.summary.outputs.has-changes }}
+          CHANGED_UNITS: ${{ steps.summary.outputs.changed-units }}
+        run: |
+          test "$HAS_CHANGES" = true
+          test "$CHANGED_UNITS" = '["app","network"]'
