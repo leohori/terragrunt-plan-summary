@@ -30,6 +30,17 @@ function details(unit) {
   ].join('\n');
 }
 
+// One line with the Terraform version(s) and the count of resources left as they are.
+function planInfo(units) {
+  const versions = [...new Set(units.map((u) => u.summary.terraformVersion).filter(Boolean))].sort();
+  const unchanged = units.reduce((n, u) => n + u.summary.unchanged, 0);
+  const parts = [];
+  if (versions.length === 1) parts.push(`Terraform ${versions[0]}`);
+  if (versions.length > 1) parts.push(`:warning: Mixed Terraform versions: ${versions.join(', ')}`);
+  parts.push(`${unchanged} resource${unchanged === 1 ? '' : 's'} without changes`);
+  return `<sub>${parts.join(' · ')}</sub>`;
+}
+
 export function render(units, { title, marker, maxBody = MAX_COMMENT, truncatedHint = '' }) {
   const changed = units.filter((u) => u.summary.hasChanges);
   const unchanged = units.filter((u) => !u.summary.hasChanges);
@@ -41,12 +52,14 @@ export function render(units, { title, marker, maxBody = MAX_COMMENT, truncatedH
     return [...head, 'No plan files were found.'].join('\n');
   }
   if (changed.length === 0) {
-    return [...head, `No changes in ${units.length} unit${units.length === 1 ? '' : 's'}.`].join('\n');
+    return [...head, `No changes in ${units.length} unit${units.length === 1 ? '' : 's'}.`, '', planInfo(units)].join('\n');
   }
 
   const body = [
     ...head,
     `**${changed.length}** of ${units.length} units have changes.`,
+    '',
+    planInfo(units),
     '',
     '| Unit | Add | Change | Replace | Destroy | Import / Move / Forget |',
     '| --- | ---: | ---: | ---: | ---: | ---: |',
