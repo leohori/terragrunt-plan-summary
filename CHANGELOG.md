@@ -1,0 +1,25 @@
+# Changelog
+
+All notable changes to this action. Versions follow [Semantic Versioning](https://semver.org/); the `v0` tag always points to the latest `v0.x.y` release.
+
+## [0.3.0] - 2026-12-10
+
+### Added
+
+- The comment shows the Terraform version of the plans and how many resources stay unchanged, and warns when units were planned with different Terraform versions. ([#3](https://github.com/leohori/terragrunt-plan-summary/pull/3))
+
+## [0.2.0] - 2026-12-10
+
+### Added
+
+- `fail-on-destroy` input: fails the step when a unit destroys or replaces a resource, after the comment and outputs are written. ([#1](https://github.com/leohori/terragrunt-plan-summary/pull/1))
+
+## [0.1.0] - 2026-12-10
+
+### Added
+
+- First release: one sticky pull request comment built from the JSON plans of `terragrunt run --all plan --json-out-dir`, with a per-unit table, a destroy warning, the job summary and the `has-changes`, `has-destroys` and `changed-units` outputs.
+
+[0.3.0]: https://github.com/leohori/terragrunt-plan-summary/releases/tag/v0.3.0
+[0.2.0]: https://github.com/leohori/terragrunt-plan-summary/releases/tag/v0.2.0
+[0.1.0]: https://github.com/leohori/terragrunt-plan-summary/releases/tag/v0.1.0
