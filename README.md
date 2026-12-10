@@ -48,7 +48,7 @@ Give each stack its own `header`, so each one keeps its own comment:
 
 ### Block a merge on destroys
 
-Add `labeled` and `unlabeled` to the trigger, so adding the label re-runs the check:
+Set `fail-on-destroy`. The comment is still posted, then the step fails. To let a reviewed destroy through with a label, add `labeled` and `unlabeled` to the trigger so adding the label re-runs the check:
 
 ```yaml
 on:
@@ -57,15 +57,10 @@ on:
 
 # ...
 
-  - id: plan-summary
-    uses: leohori/terragrunt-plan-summary@v0
+  - uses: leohori/terragrunt-plan-summary@v0
     with:
       plan-dir: ${{ runner.temp }}/plans
-
-  - if: steps.plan-summary.outputs.has-destroys == 'true' && !contains(github.event.pull_request.labels.*.name, 'allow-destroy')
-    run: |
-      echo "::error::This plan destroys resources. Add the allow-destroy label to proceed."
-      exit 1
+      fail-on-destroy: ${{ !contains(github.event.pull_request.labels.*.name, 'allow-destroy') }}
 ```
 
 ## Inputs
@@ -77,6 +72,7 @@ on:
 | `title` | `Terragrunt plan` | Heading of the comment. |
 | `header` | `''` | Keeps a separate comment per stack. |
 | `comment` | `true` | With `false`, only the job summary is written. |
+| `fail-on-destroy` | `false` | Fail the step when a unit destroys or replaces a resource. Outputs and the comment are still written. |
 | `comment-author` | `github-actions[bot]` | Login that owns the comment. Only its comments are updated; set it when `github-token` is a PAT or an App token. |
 | `github-token` | `github.token` | Needs `pull-requests: write`. |
 

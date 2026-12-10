@@ -46,7 +46,16 @@ export async function run() {
     await appendFile(process.env.GITHUB_STEP_SUMMARY, `${fullBody}\n`);
   }
 
-  if (input('comment', 'true') !== 'true') return;
+  if (input('comment', 'true') === 'true') await comment(marker, body);
+
+  // Fails after the comment is posted, so the PR still shows what would be destroyed.
+  const destroying = changed.filter((u) => u.summary.delete || u.summary.replace).map((u) => u.unit);
+  if (destroying.length && input('fail-on-destroy', 'false') === 'true') {
+    throw new Error(`The plan destroys or replaces resources in: ${destroying.join(', ')}.`);
+  }
+}
+
+async function comment(marker, body) {
   const issueNumber = await pullRequestNumber();
   if (!issueNumber) {
     console.log('Not a pull_request event: skipping the PR comment.');

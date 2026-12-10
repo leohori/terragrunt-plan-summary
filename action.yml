@@ -21,6 +21,9 @@ inputs:
   comment:
     description: Post or update the PR comment. With false, only the job summary is written.
     default: 'true'
+  fail-on-destroy:
+    description: Fail the step when any unit destroys or replaces a resource. The comment is still posted.
+    default: 'false'
   comment-author:
     description: Login that owns the comment to update. Change it when github-token is a PAT or a GitHub App token.
     default: github-actions[bot]
