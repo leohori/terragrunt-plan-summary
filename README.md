@@ -1,13 +1,13 @@
 # Terragrunt Plan Summary
 
+[![CI](https://github.com/leohori/terragrunt-plan-summary/actions/workflows/ci.yml/badge.svg)](https://github.com/leohori/terragrunt-plan-summary/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/leohori/terragrunt-plan-summary)](https://github.com/leohori/terragrunt-plan-summary/releases)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/leohori/terragrunt-plan-summary/badge)](https://scorecard.dev/viewer/?uri=github.com/leohori/terragrunt-plan-summary)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
 A GitHub Action that turns a `terragrunt run --all plan` into one pull request comment: a table of the units with changes, a warning when something is destroyed or replaced, and the resource and output changes of each unit. Imports, moves and `removed` blocks count as changes too. The comment is updated on every push instead of piling up.
 
-```
-| Unit                  | Add | Change | Replace | Destroy | Import / Move / Forget |
-| --------------------- | --: | -----: | ------: | ------: | ---------------------: |
-| `app` ⚠️ (1 output)    |   0 |      0 |       1 |       1 |                      0 |
-| `network`             |   1 |      1 |       0 |       0 |                      0 |
-```
+<img src="docs/comment.png" alt="Pull request comment with a table of Terragrunt units and their planned changes, a destroy warning, and the resource list of one unit" width="720">
 
 It reads the JSON plans that Terragrunt writes with `--json-out-dir`, so it does not depend on parsing log output. It has no runtime dependencies.
 
