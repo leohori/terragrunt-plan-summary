@@ -1,0 +1,13 @@
+version: 2
+updates:
+  # The action has no npm dependencies; only the workflows' pinned actions need updates.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    # Wait a week before proposing a new release, so a compromised one has time to be caught.
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
