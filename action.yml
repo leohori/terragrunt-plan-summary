@@ -24,6 +24,12 @@ inputs:
   fail-on-destroy:
     description: Fail the step when any unit destroys or replaces a resource. The comment is still posted.
     default: 'false'
+  security-checks:
+    description: Flag security-sensitive AWS changes, such as ingress open to the internet or IAM wildcards.
+    default: 'true'
+  fail-on-security-findings:
+    description: Fail the step when the plan has security-sensitive changes. The comment is still posted.
+    default: 'false'
   comment-author:
     description: Login that owns the comment to update. Change it when github-token is a PAT or a GitHub App token.
     default: github-actions[bot]
@@ -38,6 +44,10 @@ outputs:
     description: true when at least one unit destroys or replaces a resource.
   changed-units:
     description: JSON array of the units with changes.
+  has-security-findings:
+    description: true when the plan has at least one security-sensitive change.
+  security-findings:
+    description: JSON array of the security findings, each with unit, address, category and message.
 
 runs:
   using: node24

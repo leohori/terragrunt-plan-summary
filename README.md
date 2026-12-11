@@ -6,7 +6,7 @@
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/leohori/terragrunt-plan-summary/badge)](https://scorecard.dev/viewer/?uri=github.com/leohori/terragrunt-plan-summary)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-A GitHub Action that turns a `terragrunt run --all plan` into one pull request comment: a table of the units with changes, a warning when something is destroyed or replaced, and the resource and output changes of each unit. Imports, moves and `removed` blocks count as changes too. The comment is updated on every push instead of piling up.
+A GitHub Action that turns a `terragrunt run --all plan` into one pull request comment: a table of the units with changes, a warning when something is destroyed or replaced, and the resource and output changes of each unit. Imports, moves and `removed` blocks count as changes too. It also flags security-sensitive AWS changes, such as ingress opened to the internet or an IAM wildcard. The comment is updated on every push instead of piling up.
 
 <img src="docs/comment.png" alt="Pull request comment with a table of Terragrunt units and their planned changes, a destroy warning, and the resource list of one unit" width="720">
 
@@ -64,6 +64,20 @@ on:
       fail-on-destroy: ${{ !contains(github.event.pull_request.labels.*.name, 'allow-destroy') }}
 ```
 
+### Security-sensitive changes
+
+The action reads the before and after values of each AWS resource in the plan and flags changes that add risk. Only risk introduced by the plan is reported, so a security group that was already open is not reported on every pull request. Findings never include attribute values from the plan.
+
+| Category | Flagged when the plan… |
+| --- | --- |
+| Network exposure | Opens ingress to `0.0.0.0/0` or `::/0` (security groups and their rules), makes an RDS instance publicly accessible, or opens the EKS API endpoint to the internet |
+| IAM | Allows all actions (`*`) or all IAM actions (`iam:*`), uses `Allow` with `NotAction`, or attaches `AdministratorAccess` |
+| Data exposure | Allows any principal without a condition in a resource or trust policy, turns off an S3 public access block setting, removes a public access block, or sets a public bucket ACL |
+| Encryption | Creates unencrypted RDS or EBS storage, turns off EBS encryption by default or KMS key rotation, deletes or replaces a KMS key, or removes a bucket's encryption configuration |
+| Logging | Turns off or deletes CloudTrail, GuardDuty or AWS Config recording, or deletes a VPC flow log |
+
+To fail the check on findings, set `fail-on-security-findings: true`. To turn the checks off, set `security-checks: false`. The rules complement a static scanner such as checkov or tfsec, which reads the code, by reporting what the plan is about to change.
+
 ## Inputs
 
 | Name | Default | Description |
@@ -74,6 +88,8 @@ on:
 | `header` | `''` | Keeps a separate comment per stack. |
 | `comment` | `true` | With `false`, only the job summary is written. |
 | `fail-on-destroy` | `false` | Fail the step when a unit destroys or replaces a resource. Outputs and the comment are still written. |
+| `security-checks` | `true` | Flag security-sensitive AWS changes. |
+| `fail-on-security-findings` | `false` | Fail the step when the plan has security findings. Outputs and the comment are still written. |
 | `comment-author` | `github-actions[bot]` | Login that owns the comment. Only its comments are updated; set it when `github-token` is a PAT or an App token. |
 | `github-token` | `github.token` | Needs `pull-requests: write`. |
 
@@ -84,6 +100,8 @@ on:
 | `has-changes` | `true` when at least one unit has resource or output changes. |
 | `has-destroys` | `true` when at least one unit destroys or replaces a resource. |
 | `changed-units` | JSON array of the units with changes. |
+| `has-security-findings` | `true` when the plan has at least one security-sensitive change. |
+| `security-findings` | JSON array of findings, each with `unit`, `address`, `category` and `message`. |
 
 The summary is also written to the job summary, including on `push` events where there is no PR to comment on. A comment is capped at 65,536 characters, so a very large plan is truncated in the comment but kept whole in the job summary.
 

@@ -1,0 +1,187 @@
+{
+ "format_version": "1.2",
+ "terraform_version": "1.12.2",
+ "resource_changes": [
+  {
+   "address": "aws_cloudtrail.org",
+   "mode": "managed",
+   "type": "aws_cloudtrail",
+   "name": "org",
+   "change": {
+    "actions": [
+     "delete"
+    ],
+    "before": {
+     "advanced_event_selector": [],
+     "arn": "arn:aws:cloudtrail:us-east-1:123456789012:trail/org",
+     "cloud_watch_logs_group_arn": null,
+     "cloud_watch_logs_role_arn": null,
+     "enable_log_file_validation": null,
+     "enable_logging": true,
+     "event_selector": [],
+     "home_region": null,
+     "id": "arn:aws:cloudtrail:us-east-1:123456789012:trail/org",
+     "include_global_service_events": null,
+     "insight_selector": [],
+     "is_multi_region_trail": null,
+     "is_organization_trail": null,
+     "kms_key_id": null,
+     "name": "org",
+     "recursive_logging": null,
+     "region": "us-east-1",
+     "s3_bucket_name": "trail-bucket",
+     "s3_key_prefix": null,
+     "sns_topic_arn": null,
+     "sns_topic_name": null,
+     "tags": null,
+     "tags_all": null
+    },
+    "after": null,
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_guardduty_detector.main",
+   "mode": "managed",
+   "type": "aws_guardduty_detector",
+   "name": "main",
+   "change": {
+    "actions": [
+     "delete"
+    ],
+    "before": {
+     "account_id": "123456789012",
+     "arn": "arn:aws:guardduty:us-east-1:123456789012:detector/d1",
+     "datasources": [],
+     "enable": true,
+     "finding_publishing_frequency": null,
+     "id": "d1",
+     "region": "us-east-1",
+     "tags": null,
+     "tags_all": null
+    },
+    "after": null,
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_iam_role.unused",
+   "mode": "managed",
+   "type": "aws_iam_role",
+   "name": "unused",
+   "change": {
+    "actions": [
+     "delete"
+    ],
+    "before": {
+     "arn": "arn:aws:iam::123456789012:role/unused",
+     "assume_role_policy": "{}",
+     "create_date": null,
+     "description": null,
+     "force_detach_policies": null,
+     "id": "unused",
+     "inline_policy": [],
+     "managed_policy_arns": null,
+     "max_session_duration": null,
+     "name": "unused",
+     "name_prefix": null,
+     "path": null,
+     "permissions_boundary": null,
+     "tags": null,
+     "tags_all": null,
+     "unique_id": null
+    },
+    "after": null,
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_kms_key.old",
+   "mode": "managed",
+   "type": "aws_kms_key",
+   "name": "old",
+   "change": {
+    "actions": [
+     "delete"
+    ],
+    "before": {
+     "arn": "arn:aws:kms:us-east-1:123456789012:key/k2",
+     "bypass_policy_lockout_safety_check": null,
+     "custom_key_store_id": null,
+     "customer_master_key_spec": "SYMMETRIC_DEFAULT",
+     "deletion_window_in_days": null,
+     "description": "old",
+     "enable_key_rotation": true,
+     "id": "k2",
+     "is_enabled": true,
+     "key_id": "k2",
+     "key_usage": "ENCRYPT_DECRYPT",
+     "multi_region": false,
+     "policy": "{}",
+     "region": "us-east-1",
+     "rotation_period_in_days": null,
+     "tags": null,
+     "tags_all": null,
+     "timeouts": null,
+     "xks_key_id": null
+    },
+    "after": null,
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_s3_bucket_public_access_block.data",
+   "mode": "managed",
+   "type": "aws_s3_bucket_public_access_block",
+   "name": "data",
+   "change": {
+    "actions": [
+     "delete"
+    ],
+    "before": {
+     "block_public_acls": true,
+     "block_public_policy": true,
+     "bucket": "data",
+     "id": "data",
+     "ignore_public_acls": true,
+     "region": "us-east-1",
+     "restrict_public_buckets": true,
+     "skip_destroy": null
+    },
+    "after": null,
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_s3_bucket_server_side_encryption_configuration.data",
+   "mode": "managed",
+   "type": "aws_s3_bucket_server_side_encryption_configuration",
+   "name": "data",
+   "change": {
+    "actions": [
+     "delete"
+    ],
+    "before": {
+     "bucket": "data",
+     "expected_bucket_owner": "",
+     "id": "data",
+     "region": "us-east-1",
+     "rule": [
+      {
+       "apply_server_side_encryption_by_default": [
+        {
+         "kms_master_key_id": "alias/data",
+         "sse_algorithm": "aws:kms"
+        }
+       ],
+       "blocked_encryption_types": [],
+       "bucket_key_enabled": true
+      }
+     ]
+    },
+    "after": null,
+    "after_unknown": {}
+   }
+  }
+ ]
+}

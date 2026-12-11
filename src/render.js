@@ -41,6 +41,23 @@ function planInfo(units) {
   return `<sub>${parts.join(' · ')}</sub>`;
 }
 
+// Security findings as a callout and a table, capped so a noisy plan cannot fill the comment.
+function securitySection(units, limit) {
+  const rows = units.flatMap((u) => u.summary.security.map((f) => ({ unit: u.unit, ...f })));
+  if (!rows.length) return [];
+  const shown = rows.slice(0, limit);
+  const lines = [
+    '> [!CAUTION]',
+    `> **${rows.length} security-sensitive change${rows.length === 1 ? '' : 's'}.** Review before merging.`,
+    '',
+    '| Unit | Resource | Category | Change |',
+    '| --- | --- | --- | --- |',
+    ...shown.map((r) => `| \`${r.unit}\` | \`${r.address.replaceAll('|', '\\|')}\` | ${r.category} | ${r.message} |`),
+  ];
+  if (rows.length > shown.length) lines.push('', `_…and ${rows.length - shown.length} more. See the job summary._`);
+  return [...lines, ''];
+}
+
 export function render(units, { title, marker, maxBody = MAX_COMMENT, truncatedHint = '' }) {
   const changed = units.filter((u) => u.summary.hasChanges);
   const unchanged = units.filter((u) => !u.summary.hasChanges);
@@ -69,6 +86,7 @@ export function render(units, { title, marker, maxBody = MAX_COMMENT, truncatedH
   if (destroys) {
     body.push('> [!WARNING]', '> This plan destroys or replaces resources.', '');
   }
+  body.push(...securitySection(changed, maxBody > MAX_COMMENT ? Infinity : 50));
 
   const footer = unchanged.length
     ? ['', `<details><summary>${unchanged.length} unit(s) without changes</summary>`, '', ...unchanged.map((u) => `- \`${u.unit}\``), '</details>']

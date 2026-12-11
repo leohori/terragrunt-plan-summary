@@ -1,0 +1,752 @@
+{
+ "format_version": "1.2",
+ "terraform_version": "1.12.2",
+ "resource_changes": [
+  {
+   "address": "aws_cloudtrail.off",
+   "mode": "managed",
+   "type": "aws_cloudtrail",
+   "name": "off",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "advanced_event_selector": [],
+     "cloud_watch_logs_group_arn": null,
+     "cloud_watch_logs_role_arn": null,
+     "enable_log_file_validation": false,
+     "enable_logging": false,
+     "event_selector": [],
+     "include_global_service_events": true,
+     "insight_selector": [],
+     "is_multi_region_trail": false,
+     "is_organization_trail": false,
+     "kms_key_id": null,
+     "name": "org",
+     "region": "us-east-1",
+     "s3_bucket_name": "trail-bucket",
+     "s3_key_prefix": null,
+     "sns_topic_name": null,
+     "tags": null
+    },
+    "after_unknown": {
+     "advanced_event_selector": [],
+     "arn": true,
+     "event_selector": [],
+     "home_region": true,
+     "id": true,
+     "insight_selector": [],
+     "recursive_logging": true,
+     "sns_topic_arn": true,
+     "tags_all": true
+    }
+   }
+  },
+  {
+   "address": "aws_db_instance.public",
+   "mode": "managed",
+   "type": "aws_db_instance",
+   "name": "public",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "allocated_storage": 20,
+     "allow_major_version_upgrade": null,
+     "apply_immediately": false,
+     "auto_minor_version_upgrade": true,
+     "blue_green_update": [],
+     "copy_tags_to_snapshot": false,
+     "custom_iam_instance_profile": null,
+     "customer_owned_ip_enabled": null,
+     "dedicated_log_volume": false,
+     "delete_automated_backups": true,
+     "deletion_protection": null,
+     "domain": null,
+     "domain_auth_secret_arn": null,
+     "domain_dns_ips": null,
+     "domain_iam_role_name": null,
+     "domain_ou": null,
+     "enabled_cloudwatch_logs_exports": null,
+     "engine": "postgres",
+     "final_snapshot_identifier": null,
+     "iam_database_authentication_enabled": null,
+     "identifier": "db",
+     "instance_class": "db.t4g.micro",
+     "manage_master_user_password": null,
+     "max_allocated_storage": null,
+     "monitoring_interval": 0,
+     "password_wo_version": null,
+     "performance_insights_enabled": false,
+     "publicly_accessible": true,
+     "region": "us-east-1",
+     "replicate_source_db": null,
+     "replicate_source_db_cluster": null,
+     "restore_to_point_in_time": [],
+     "s3_import": [],
+     "skip_final_snapshot": true,
+     "storage_encrypted": false,
+     "tags": null,
+     "timeouts": null,
+     "upgrade_storage_config": null,
+     "username": "app",
+     "warning_event_categories": null
+    },
+    "after_unknown": {
+     "address": true,
+     "arn": true,
+     "availability_zone": true,
+     "backup_retention_period": true,
+     "backup_target": true,
+     "backup_window": true,
+     "blue_green_update": [],
+     "ca_cert_identifier": true,
+     "character_set_name": true,
+     "database_insights_mode": true,
+     "db_name": true,
+     "db_subnet_group_name": true,
+     "domain_fqdn": true,
+     "endpoint": true,
+     "engine_lifecycle_support": true,
+     "engine_version": true,
+     "engine_version_actual": true,
+     "hosted_zone_id": true,
+     "id": true,
+     "identifier_prefix": true,
+     "iops": true,
+     "kms_key_id": true,
+     "latest_restorable_time": true,
+     "license_model": true,
+     "listener_endpoint": true,
+     "maintenance_window": true,
+     "master_user_secret": true,
+     "master_user_secret_kms_key_id": true,
+     "monitoring_role_arn": true,
+     "multi_az": true,
+     "multi_tenant": true,
+     "nchar_character_set_name": true,
+     "network_type": true,
+     "option_group_name": true,
+     "parameter_group_name": true,
+     "performance_insights_kms_key_id": true,
+     "performance_insights_retention_period": true,
+     "port": true,
+     "replica_mode": true,
+     "replicas": true,
+     "resource_id": true,
+     "restore_to_point_in_time": [],
+     "s3_import": [],
+     "snapshot_identifier": true,
+     "status": true,
+     "storage_throughput": true,
+     "storage_type": true,
+     "tags_all": true,
+     "timezone": true,
+     "upgrade_rollout_order": true,
+     "vpc_security_group_ids": true
+    }
+   }
+  },
+  {
+   "address": "aws_ebs_volume.plain",
+   "mode": "managed",
+   "type": "aws_ebs_volume",
+   "name": "plain",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "availability_zone": "us-east-1a",
+     "encrypted": false,
+     "final_snapshot": false,
+     "multi_attach_enabled": null,
+     "outpost_arn": null,
+     "region": "us-east-1",
+     "size": 10,
+     "tags": null,
+     "timeouts": null,
+     "volume_initialization_rate": null
+    },
+    "after_unknown": {
+     "arn": true,
+     "create_time": true,
+     "id": true,
+     "iops": true,
+     "kms_key_id": true,
+     "snapshot_id": true,
+     "tags_all": true,
+     "throughput": true,
+     "type": true
+    }
+   }
+  },
+  {
+   "address": "aws_eks_cluster.open",
+   "mode": "managed",
+   "type": "aws_eks_cluster",
+   "name": "open",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "bootstrap_self_managed_addons": true,
+     "enabled_cluster_log_types": null,
+     "encryption_config": [],
+     "force_update_version": null,
+     "name": "c",
+     "outpost_config": [],
+     "region": "us-east-1",
+     "remote_network_config": [],
+     "role_arn": "arn:aws:iam::123456789012:role/eks",
+     "tags": null,
+     "timeouts": null,
+     "vpc_config": [
+      {
+       "endpoint_private_access": false,
+       "endpoint_public_access": true,
+       "public_access_cidrs": [
+        "0.0.0.0/0"
+       ],
+       "security_group_ids": null,
+       "subnet_ids": [
+        "subnet-1",
+        "subnet-2"
+       ]
+      }
+     ],
+     "zonal_shift_config": []
+    },
+    "after_unknown": {
+     "access_config": true,
+     "arn": true,
+     "certificate_authority": true,
+     "cluster_id": true,
+     "compute_config": true,
+     "control_plane_scaling_config": true,
+     "created_at": true,
+     "deletion_protection": true,
+     "encryption_config": [],
+     "endpoint": true,
+     "id": true,
+     "identity": true,
+     "kube_api_server_config": true,
+     "kube_controller_manager_config": true,
+     "kube_scheduler_config": true,
+     "kubernetes_network_config": true,
+     "outpost_config": [],
+     "platform_version": true,
+     "remote_network_config": [],
+     "status": true,
+     "storage_config": true,
+     "tags_all": true,
+     "upgrade_policy": true,
+     "version": true,
+     "vpc_config": [
+      {
+       "cluster_security_group_id": true,
+       "control_plane_egress_mode": true,
+       "public_access_cidrs": [
+        false
+       ],
+       "subnet_ids": [
+        false,
+        false
+       ],
+       "vpc_id": true
+      }
+     ],
+     "zonal_shift_config": []
+    }
+   }
+  },
+  {
+   "address": "aws_guardduty_detector.off",
+   "mode": "managed",
+   "type": "aws_guardduty_detector",
+   "name": "off",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "enable": false,
+     "region": "us-east-1",
+     "tags": null
+    },
+    "after_unknown": {
+     "account_id": true,
+     "arn": true,
+     "datasources": true,
+     "finding_publishing_frequency": true,
+     "id": true,
+     "tags_all": true
+    }
+   }
+  },
+  {
+   "address": "aws_iam_policy.admin",
+   "mode": "managed",
+   "type": "aws_iam_policy",
+   "name": "admin",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "delay_after_policy_creation_in_ms": null,
+     "description": null,
+     "name": "too-broad",
+     "path": "/",
+     "policy": "{\"Statement\":[{\"Action\":\"*\",\"Effect\":\"Allow\",\"Resource\":\"*\"}],\"Version\":\"2012-10-17\"}",
+     "tags": null
+    },
+    "after_unknown": {
+     "arn": true,
+     "attachment_count": true,
+     "id": true,
+     "name_prefix": true,
+     "policy_id": true,
+     "tags_all": true
+    }
+   }
+  },
+  {
+   "address": "aws_iam_policy.scoped",
+   "mode": "managed",
+   "type": "aws_iam_policy",
+   "name": "scoped",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "delay_after_policy_creation_in_ms": null,
+     "description": null,
+     "name": "scoped",
+     "path": "/",
+     "policy": "{\"Statement\":[{\"Action\":[\"s3:GetObject\"],\"Effect\":\"Allow\",\"Resource\":\"arn:aws:s3:::my-bucket/*\"}],\"Version\":\"2012-10-17\"}",
+     "tags": null
+    },
+    "after_unknown": {
+     "arn": true,
+     "attachment_count": true,
+     "id": true,
+     "name_prefix": true,
+     "policy_id": true,
+     "tags_all": true
+    }
+   }
+  },
+  {
+   "address": "aws_iam_role_policy_attachment.admin",
+   "mode": "managed",
+   "type": "aws_iam_role_policy_attachment",
+   "name": "admin",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "policy_arn": "arn:aws:iam::aws:policy/AdministratorAccess",
+     "role": "ci"
+    },
+    "after_unknown": {
+     "id": true
+    }
+   }
+  },
+  {
+   "address": "aws_kms_key.good",
+   "mode": "managed",
+   "type": "aws_kms_key",
+   "name": "good",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "bypass_policy_lockout_safety_check": false,
+     "custom_key_store_id": null,
+     "customer_master_key_spec": "SYMMETRIC_DEFAULT",
+     "deletion_window_in_days": null,
+     "description": "rotated",
+     "enable_key_rotation": true,
+     "is_enabled": true,
+     "key_usage": "ENCRYPT_DECRYPT",
+     "region": "us-east-1",
+     "tags": null,
+     "timeouts": null,
+     "xks_key_id": null
+    },
+    "after_unknown": {
+     "arn": true,
+     "id": true,
+     "key_id": true,
+     "multi_region": true,
+     "policy": true,
+     "rotation_period_in_days": true,
+     "tags_all": true
+    }
+   }
+  },
+  {
+   "address": "aws_kms_key.norotate",
+   "mode": "managed",
+   "type": "aws_kms_key",
+   "name": "norotate",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "bypass_policy_lockout_safety_check": false,
+     "custom_key_store_id": null,
+     "customer_master_key_spec": "SYMMETRIC_DEFAULT",
+     "deletion_window_in_days": null,
+     "description": "no rotation",
+     "enable_key_rotation": false,
+     "is_enabled": true,
+     "key_usage": "ENCRYPT_DECRYPT",
+     "region": "us-east-1",
+     "tags": null,
+     "timeouts": null,
+     "xks_key_id": null
+    },
+    "after_unknown": {
+     "arn": true,
+     "id": true,
+     "key_id": true,
+     "multi_region": true,
+     "policy": true,
+     "rotation_period_in_days": true,
+     "tags_all": true
+    }
+   }
+  },
+  {
+   "address": "aws_s3_bucket_acl.public",
+   "mode": "managed",
+   "type": "aws_s3_bucket_acl",
+   "name": "public",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "acl": "public-read",
+     "bucket": "my-bucket",
+     "expected_bucket_owner": null,
+     "region": "us-east-1"
+    },
+    "after_unknown": {
+     "access_control_policy": true,
+     "id": true
+    }
+   }
+  },
+  {
+   "address": "aws_s3_bucket_policy.public",
+   "mode": "managed",
+   "type": "aws_s3_bucket_policy",
+   "name": "public",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "bucket": "my-bucket",
+     "policy": "{\"Statement\":[{\"Action\":\"s3:GetObject\",\"Effect\":\"Allow\",\"Principal\":\"*\",\"Resource\":\"arn:aws:s3:::my-bucket/*\"}],\"Version\":\"2012-10-17\"}",
+     "region": "us-east-1"
+    },
+    "after_unknown": {
+     "id": true
+    }
+   }
+  },
+  {
+   "address": "aws_s3_bucket_public_access_block.closed",
+   "mode": "managed",
+   "type": "aws_s3_bucket_public_access_block",
+   "name": "closed",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "block_public_acls": true,
+     "block_public_policy": true,
+     "bucket": "my-bucket-2",
+     "ignore_public_acls": true,
+     "region": "us-east-1",
+     "restrict_public_buckets": true,
+     "skip_destroy": null
+    },
+    "after_unknown": {
+     "id": true
+    }
+   }
+  },
+  {
+   "address": "aws_s3_bucket_public_access_block.open",
+   "mode": "managed",
+   "type": "aws_s3_bucket_public_access_block",
+   "name": "open",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "block_public_acls": false,
+     "block_public_policy": false,
+     "bucket": "my-bucket",
+     "ignore_public_acls": true,
+     "region": "us-east-1",
+     "restrict_public_buckets": true,
+     "skip_destroy": null
+    },
+    "after_unknown": {
+     "id": true
+    }
+   }
+  },
+  {
+   "address": "aws_security_group.internal",
+   "mode": "managed",
+   "type": "aws_security_group",
+   "name": "internal",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "description": "Managed by Terraform",
+     "egress": [
+      {
+       "cidr_blocks": [
+        "0.0.0.0/0"
+       ],
+       "description": "",
+       "from_port": 0,
+       "ipv6_cidr_blocks": [],
+       "prefix_list_ids": [],
+       "protocol": "-1",
+       "security_groups": [],
+       "self": false,
+       "to_port": 0
+      }
+     ],
+     "ingress": [
+      {
+       "cidr_blocks": [
+        "10.0.0.0/8"
+       ],
+       "description": "",
+       "from_port": 5432,
+       "ipv6_cidr_blocks": [],
+       "prefix_list_ids": [],
+       "protocol": "tcp",
+       "security_groups": [],
+       "self": false,
+       "to_port": 5432
+      }
+     ],
+     "name": "internal",
+     "region": "us-east-1",
+     "revoke_rules_on_delete": false,
+     "tags": null,
+     "timeouts": null,
+     "vpc_id": "vpc-123"
+    },
+    "after_unknown": {
+     "arn": true,
+     "egress": [
+      {
+       "cidr_blocks": [
+        false
+       ],
+       "ipv6_cidr_blocks": [],
+       "prefix_list_ids": [],
+       "security_groups": []
+      }
+     ],
+     "id": true,
+     "ingress": [
+      {
+       "cidr_blocks": [
+        false
+       ],
+       "ipv6_cidr_blocks": [],
+       "prefix_list_ids": [],
+       "security_groups": []
+      }
+     ],
+     "name_prefix": true,
+     "owner_id": true,
+     "tags_all": true
+    }
+   }
+  },
+  {
+   "address": "aws_security_group.web",
+   "mode": "managed",
+   "type": "aws_security_group",
+   "name": "web",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "description": "Managed by Terraform",
+     "ingress": [
+      {
+       "cidr_blocks": [
+        "0.0.0.0/0"
+       ],
+       "description": "",
+       "from_port": 22,
+       "ipv6_cidr_blocks": [],
+       "prefix_list_ids": [],
+       "protocol": "tcp",
+       "security_groups": [],
+       "self": false,
+       "to_port": 22
+      },
+      {
+       "cidr_blocks": [
+        "10.0.0.0/8"
+       ],
+       "description": "",
+       "from_port": 443,
+       "ipv6_cidr_blocks": [],
+       "prefix_list_ids": [],
+       "protocol": "tcp",
+       "security_groups": [],
+       "self": false,
+       "to_port": 443
+      }
+     ],
+     "name": "web",
+     "region": "us-east-1",
+     "revoke_rules_on_delete": false,
+     "tags": null,
+     "timeouts": null,
+     "vpc_id": "vpc-123"
+    },
+    "after_unknown": {
+     "arn": true,
+     "egress": true,
+     "id": true,
+     "ingress": [
+      {
+       "cidr_blocks": [
+        false
+       ],
+       "ipv6_cidr_blocks": [],
+       "prefix_list_ids": [],
+       "security_groups": []
+      },
+      {
+       "cidr_blocks": [
+        false
+       ],
+       "ipv6_cidr_blocks": [],
+       "prefix_list_ids": [],
+       "security_groups": []
+      }
+     ],
+     "name_prefix": true,
+     "owner_id": true,
+     "tags_all": true
+    }
+   }
+  },
+  {
+   "address": "aws_security_group_rule.rdp",
+   "mode": "managed",
+   "type": "aws_security_group_rule",
+   "name": "rdp",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "cidr_blocks": null,
+     "description": null,
+     "from_port": 3389,
+     "ipv6_cidr_blocks": [
+      "::/0"
+     ],
+     "prefix_list_ids": null,
+     "protocol": "tcp",
+     "region": "us-east-1",
+     "security_group_id": "sg-123",
+     "self": false,
+     "timeouts": null,
+     "to_port": 3389,
+     "type": "ingress"
+    },
+    "after_unknown": {
+     "id": true,
+     "ipv6_cidr_blocks": [
+      false
+     ],
+     "security_group_rule_id": true,
+     "source_security_group_id": true
+    }
+   }
+  },
+  {
+   "address": "aws_vpc_security_group_ingress_rule.all",
+   "mode": "managed",
+   "type": "aws_vpc_security_group_ingress_rule",
+   "name": "all",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "cidr_ipv4": "0.0.0.0/0",
+     "cidr_ipv6": null,
+     "description": null,
+     "from_port": null,
+     "ip_protocol": "-1",
+     "prefix_list_id": null,
+     "referenced_security_group_id": null,
+     "region": "us-east-1",
+     "security_group_id": "sg-123",
+     "tags": null,
+     "tags_all": {},
+     "to_port": null
+    },
+    "after_unknown": {
+     "arn": true,
+     "id": true,
+     "security_group_rule_id": true,
+     "tags_all": {}
+    }
+   }
+  }
+ ]
+}

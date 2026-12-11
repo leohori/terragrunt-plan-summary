@@ -1,5 +1,7 @@
 // Turns a `terraform show -json` plan into per-action counts and a resource list.
 
+import { securityFindings } from './security.js';
+
 export const ACTIONS = ['replace', 'delete', 'update', 'create', 'forget', 'import', 'move'];
 
 export function actionOf(actions) {
@@ -31,12 +33,13 @@ function resourceAction(rc) {
   return 'no-op';
 }
 
-export function summarizePlan(plan) {
-  const summary = { resources: [], unchanged: 0, terraformVersion: plan.terraform_version ?? null, errored: Boolean(plan.errored) };
+export function summarizePlan(plan, { security = true } = {}) {
+  const summary = { resources: [], security: [], unchanged: 0, terraformVersion: plan.terraform_version ?? null, errored: Boolean(plan.errored) };
   for (const a of ACTIONS) summary[a] = 0;
 
   for (const rc of plan.resource_changes ?? []) {
     if (rc.mode === 'data') continue;
+    if (security) summary.security.push(...securityFindings(rc));
     const action = resourceAction(rc);
     if (action === 'no-op') summary.unchanged += 1;
     if (!ACTIONS.includes(action)) continue;

@@ -2,6 +2,12 @@
 
 All notable changes to this action. Versions follow [Semantic Versioning](https://semver.org/); the `v0` tag always points to the latest `v0.x.y` release.
 
+## [Unreleased]
+
+### Added
+
+- Security-sensitive AWS changes are flagged in the comment: ingress opened to the internet, IAM wildcards and `AdministratorAccess`, public resource and trust policies, S3 public access, missing encryption, KMS key deletion or rotation off, and logging turned off. Only risk introduced by the plan is reported. New inputs `security-checks` and `fail-on-security-findings`, and outputs `has-security-findings` and `security-findings`.
+
 ## [0.3.0] - 2026-12-10
 
 ### Added

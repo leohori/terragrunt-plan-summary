@@ -1,0 +1,253 @@
+{
+ "format_version": "1.2",
+ "terraform_version": "1.12.2",
+ "resource_changes": [
+  {
+   "address": "aws_kms_key.data",
+   "mode": "managed",
+   "type": "aws_kms_key",
+   "name": "data",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "arn": "arn:aws:kms:us-east-1:123456789012:key/k1",
+     "bypass_policy_lockout_safety_check": false,
+     "custom_key_store_id": "",
+     "customer_master_key_spec": "SYMMETRIC_DEFAULT",
+     "deletion_window_in_days": null,
+     "description": "data",
+     "enable_key_rotation": true,
+     "id": "k1",
+     "is_enabled": true,
+     "key_id": "k1",
+     "key_usage": "ENCRYPT_DECRYPT",
+     "multi_region": false,
+     "policy": "{}",
+     "region": "us-east-1",
+     "rotation_period_in_days": 365,
+     "tags": null,
+     "tags_all": {},
+     "timeouts": null,
+     "xks_key_id": ""
+    },
+    "after": {
+     "arn": "arn:aws:kms:us-east-1:123456789012:key/k1",
+     "bypass_policy_lockout_safety_check": false,
+     "custom_key_store_id": "",
+     "customer_master_key_spec": "SYMMETRIC_DEFAULT",
+     "deletion_window_in_days": null,
+     "description": "data",
+     "enable_key_rotation": false,
+     "id": "k1",
+     "is_enabled": true,
+     "key_id": "k1",
+     "key_usage": "ENCRYPT_DECRYPT",
+     "multi_region": false,
+     "policy": "{}",
+     "region": "us-east-1",
+     "rotation_period_in_days": 365,
+     "tags": null,
+     "tags_all": {},
+     "timeouts": null,
+     "xks_key_id": ""
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_s3_bucket_public_access_block.logs",
+   "mode": "managed",
+   "type": "aws_s3_bucket_public_access_block",
+   "name": "logs",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "block_public_acls": true,
+     "block_public_policy": true,
+     "bucket": "logs",
+     "id": "logs",
+     "ignore_public_acls": true,
+     "region": "us-east-1",
+     "restrict_public_buckets": true,
+     "skip_destroy": null
+    },
+    "after": {
+     "block_public_acls": true,
+     "block_public_policy": false,
+     "bucket": "logs",
+     "id": "logs",
+     "ignore_public_acls": true,
+     "region": "us-east-1",
+     "restrict_public_buckets": true,
+     "skip_destroy": null
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_security_group.app",
+   "mode": "managed",
+   "type": "aws_security_group",
+   "name": "app",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "arn": "arn:aws:ec2:us-east-1:123456789012:security-group/sg-app",
+     "description": "Managed by Terraform",
+     "egress": [],
+     "id": "sg-app",
+     "ingress": [
+      {
+       "cidr_blocks": [
+        "10.0.0.0/8"
+       ],
+       "description": "",
+       "from_port": 443,
+       "ipv6_cidr_blocks": [],
+       "prefix_list_ids": [],
+       "protocol": "tcp",
+       "security_groups": [],
+       "self": false,
+       "to_port": 443
+      }
+     ],
+     "name": "app",
+     "name_prefix": "",
+     "owner_id": "123456789012",
+     "region": "us-east-1",
+     "revoke_rules_on_delete": false,
+     "tags": null,
+     "tags_all": {},
+     "timeouts": null,
+     "vpc_id": "vpc-123"
+    },
+    "after": {
+     "arn": "arn:aws:ec2:us-east-1:123456789012:security-group/sg-app",
+     "description": "Managed by Terraform",
+     "egress": [],
+     "id": "sg-app",
+     "ingress": [
+      {
+       "cidr_blocks": [
+        "0.0.0.0/0"
+       ],
+       "description": "",
+       "from_port": 22,
+       "ipv6_cidr_blocks": [],
+       "prefix_list_ids": [],
+       "protocol": "tcp",
+       "security_groups": [],
+       "self": false,
+       "to_port": 22
+      },
+      {
+       "cidr_blocks": [
+        "10.0.0.0/8"
+       ],
+       "description": null,
+       "from_port": 443,
+       "ipv6_cidr_blocks": [],
+       "prefix_list_ids": [],
+       "protocol": "tcp",
+       "security_groups": [],
+       "self": false,
+       "to_port": 443
+      }
+     ],
+     "name": "app",
+     "name_prefix": "",
+     "owner_id": "123456789012",
+     "region": "us-east-1",
+     "revoke_rules_on_delete": false,
+     "tags": null,
+     "tags_all": {},
+     "timeouts": null,
+     "vpc_id": "vpc-123"
+    },
+    "after_unknown": {}
+   }
+  },
+  {
+   "address": "aws_security_group.legacy",
+   "mode": "managed",
+   "type": "aws_security_group",
+   "name": "legacy",
+   "change": {
+    "actions": [
+     "update"
+    ],
+    "before": {
+     "arn": "arn:aws:ec2:us-east-1:123456789012:security-group/sg-legacy",
+     "description": "Managed by Terraform",
+     "egress": [],
+     "id": "sg-legacy",
+     "ingress": [
+      {
+       "cidr_blocks": [
+        "0.0.0.0/0"
+       ],
+       "description": "",
+       "from_port": 80,
+       "ipv6_cidr_blocks": [],
+       "prefix_list_ids": [],
+       "protocol": "tcp",
+       "security_groups": [],
+       "self": false,
+       "to_port": 80
+      }
+     ],
+     "name": "legacy",
+     "name_prefix": "",
+     "owner_id": "123456789012",
+     "region": "us-east-1",
+     "revoke_rules_on_delete": false,
+     "tags": null,
+     "tags_all": {},
+     "timeouts": null,
+     "vpc_id": "vpc-123"
+    },
+    "after": {
+     "arn": "arn:aws:ec2:us-east-1:123456789012:security-group/sg-legacy",
+     "description": "Managed by Terraform",
+     "egress": [],
+     "id": "sg-legacy",
+     "ingress": [
+      {
+       "cidr_blocks": [
+        "0.0.0.0/0"
+       ],
+       "description": "",
+       "from_port": 80,
+       "ipv6_cidr_blocks": [],
+       "prefix_list_ids": [],
+       "protocol": "tcp",
+       "security_groups": [],
+       "self": false,
+       "to_port": 80
+      }
+     ],
+     "name": "legacy",
+     "name_prefix": "",
+     "owner_id": "123456789012",
+     "region": "us-east-1",
+     "revoke_rules_on_delete": false,
+     "tags": {
+      "Owner": "web"
+     },
+     "tags_all": {
+      "Owner": "web"
+     },
+     "timeouts": null,
+     "vpc_id": "vpc-123"
+    },
+    "after_unknown": {}
+   }
+  }
+ ]
+}

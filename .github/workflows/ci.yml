@@ -45,6 +45,16 @@ jobs:
         run: |
           test "$HAS_CHANGES" = true
           test "$CHANGED_UNITS" = '["app","network"]'
+      - id: security
+        uses: ./
+        with:
+          plan-dir: test/fixtures/security
+          header: self-test-security
+          title: Terragrunt plan (security fixtures)
+      - name: Check security outputs
+        env:
+          HAS_FINDINGS: ${{ steps.security.outputs.has-security-findings }}
+        run: test "$HAS_FINDINGS" = true
       - id: gate
         uses: ./
         continue-on-error: true
