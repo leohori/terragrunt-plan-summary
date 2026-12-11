@@ -36,7 +36,7 @@ function resourceAction(rc) {
 export function summarizePlan(plan, { security = true } = {}) {
   const summary = { resources: [], security: [], unchanged: 0, terraformVersion: plan.terraform_version ?? null, errored: Boolean(plan.errored) };
   for (const a of ACTIONS) summary[a] = 0;
-  const ctx = security ? planContext(plan.resource_changes) : null;
+  const ctx = security ? planContext(plan.resource_changes, plan.configuration) : null;
 
   for (const rc of plan.resource_changes ?? []) {
     if (rc.mode === 'data') continue;

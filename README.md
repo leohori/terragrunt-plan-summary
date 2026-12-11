@@ -71,12 +71,12 @@ The action reads the before and after values of each AWS resource in the plan an
 | Category | Flagged when the plan… |
 | --- | --- |
 | Network exposure | Opens ingress to `0.0.0.0/0` or `::/0` (security groups, including the default one, and their rules), makes an RDS instance publicly accessible, or opens the EKS API endpoint to the internet |
-| IAM | Allows all actions (`*`) or all IAM actions (`iam:*`), or uses `Allow` with `NotAction`, in a policy, role inline policy or SSO permission set; or attaches `AdministratorAccess` |
-| Data exposure | Allows any principal (or uses `NotPrincipal`) without a condition that limits the caller, in a resource or trust policy; lets any principal invoke a Lambda function; turns off or removes an S3 public access block; or makes a bucket ACL public |
-| Encryption | Creates an unencrypted RDS database or EBS volume, turns off EBS encryption by default or KMS key rotation, deletes or replaces a KMS key, or removes a bucket's encryption configuration |
+| IAM | Allows all actions (`*`) or all IAM actions (`iam:*`), or uses `Allow` with `NotAction`, in a policy, role inline policy or SSO permission set; or attaches `AdministratorAccess` to a principal that didn't have it |
+| Data exposure | Allows any principal (or uses `NotPrincipal`) without a positive condition that limits the caller (such as `aws:PrincipalOrgID` or `aws:SourceArn`; `Not*` and `IfExists` operators don't count), in an IAM trust policy or the resource policy of an S3 bucket or access point, SQS queue, SNS topic, KMS key, ECR repository, Secrets Manager secret, EFS file system, Backup vault or OpenSearch domain; lets any principal invoke a Lambda function; turns off or removes an S3 public access block; or makes a bucket ACL public |
+| Encryption | Creates an unencrypted RDS instance or Aurora cluster, EBS volume, or instance or launch template block device; turns off EBS encryption by default or KMS key rotation; deletes or replaces a KMS key; or removes a bucket's encryption configuration |
 | Logging | Turns off or deletes CloudTrail, GuardDuty or AWS Config recording, or deletes a VPC flow log |
 
-Changes are judged in the context of the whole plan: narrowing an open rule, moving a rule to a separate rule resource, or deleting a bucket or VPC together with its children is not reported.
+Changes are judged in the context of the whole plan: narrowing or merging open rules, moving a rule or an `AdministratorAccess` attachment to another resource, rewriting a policy without changing what it allows, or deleting a bucket or VPC together with its children is not reported. A value known only after apply, such as ports or EKS CIDRs, is reported as such rather than guessed.
 
 To fail the check on findings, set `fail-on-security-findings: true`. To turn the checks off, set `security-checks: false`. The rules complement a static scanner such as checkov or tfsec, which reads the code, by reporting what the plan is about to change.
 

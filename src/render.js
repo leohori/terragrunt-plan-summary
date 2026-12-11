@@ -3,36 +3,54 @@
 // GitHub rejects comment bodies over 65536 characters and step summaries over 1 MiB.
 export const MAX_COMMENT = 65000;
 export const MAX_STEP_SUMMARY = 1000000;
+// Room kept for the "…and N more" notes once the body is cut.
+const RESERVE = 300;
 
 const SYMBOL = { create: '+', update: '~', replace: '-/+', delete: '-', forget: '.', import: '<=', move: '->' };
+
+const longestRun = (s, ch) => Math.max(0, ...[...String(s).matchAll(new RegExp(`${ch}+`, 'g'))].map((m) => m[0].length));
+const oneLine = (s) => String(s).replace(/[\r\n]+/g, ' ');
+const bytes = (s) => Buffer.byteLength(s, 'utf8');
+const html = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+// A table cell. Plan values such as addresses go in a code span, so Markdown, links and
+// mentions in them stay literal; the fence is longer than any backtick run inside.
+const cell = (s) => oneLine(s).replaceAll('|', '\\|');
+function code(s) {
+  const text = cell(s);
+  const fence = '`'.repeat(longestRun(text, '`') + 1);
+  const pad = text.startsWith('`') || text.endsWith('`') ? ' ' : '';
+  return `${fence}${pad}${text}${pad}${fence}`;
+}
 
 function row(unit) {
   const s = unit.summary;
   const cells = [s.create, s.update, s.replace, s.delete, s.other].map((n) => (n ? `**${n}**` : '0'));
   const flag = s.delete || s.replace ? ' :warning:' : '';
   const outputs = s.outputs.length ? ` (${s.outputs.length} output${s.outputs.length === 1 ? '' : 's'})` : '';
-  return `| \`${unit.unit}\`${flag}${outputs} | ${cells.join(' | ')} |`;
+  return `| ${code(unit.unit)}${flag}${outputs} | ${cells.join(' | ')} |`;
 }
 
 function details(unit) {
   const lines = unit.summary.resources.map((r) => {
-    const suffix = r.action === 'move' ? `  (from ${r.from})` : r.action === 'forget' ? '  (removed from state only)' : '';
-    return `${SYMBOL[r.action].padEnd(3)} ${r.address}${suffix}`;
+    const suffix = r.action === 'move' ? `  (from ${oneLine(r.from)})` : r.action === 'forget' ? '  (removed from state only)' : '';
+    return `${SYMBOL[r.action].padEnd(3)} ${oneLine(r.address)}${suffix}`;
   });
-  for (const name of unit.summary.outputs) lines.push(`~   output.${name}`);
+  for (const name of unit.summary.outputs) lines.push(`~   output.${oneLine(name)}`);
+  const fence = '`'.repeat(Math.max(3, longestRun(lines.join('\n'), '`') + 1));
   return [
-    `<details><summary><code>${unit.unit}</code></summary>`,
+    `<details><summary><code>${html(oneLine(unit.unit))}</code></summary>`,
     '',
-    '```diff',
+    `${fence}diff`,
     ...lines,
-    '```',
+    fence,
     '</details>',
   ].join('\n');
 }
 
 // One line with the Terraform version(s) and the count of resources left as they are.
 function planInfo(units) {
-  const versions = [...new Set(units.map((u) => u.summary.terraformVersion).filter(Boolean))].sort();
+  const versions = [...new Set(units.map((u) => u.summary.terraformVersion).filter((v) => /^[\w.+-]+$/.test(v ?? '')))].sort();
   const unchanged = units.reduce((n, u) => n + u.summary.unchanged, 0);
   const parts = [];
   if (versions.length === 1) parts.push(`Terraform ${versions[0]}`);
@@ -41,27 +59,11 @@ function planInfo(units) {
   return `<sub>${parts.join(' · ')}</sub>`;
 }
 
-// Security findings as a callout and a table, capped so a noisy plan cannot fill the comment.
-function securitySection(units, limit) {
-  const rows = units.flatMap((u) => u.summary.security.map((f) => ({ unit: u.unit, ...f })));
-  if (!rows.length) return [];
-  const shown = rows.slice(0, limit);
-  const lines = [
-    '> [!CAUTION]',
-    `> **${rows.length} security-sensitive change${rows.length === 1 ? '' : 's'}.** Review before merging.`,
-    '',
-    '| Unit | Resource | Category | Change |',
-    '| --- | --- | --- | --- |',
-    ...shown.map((r) => `| \`${r.unit}\` | \`${r.address.replaceAll('|', '\\|')}\` | ${r.category} | ${r.message} |`),
-  ];
-  if (rows.length > shown.length) lines.push('', `_…and ${rows.length - shown.length} more. See the job summary._`);
-  return [...lines, ''];
-}
-
 export function render(units, { title, marker, maxBody = MAX_COMMENT, truncatedHint = '' }) {
   const changed = units.filter((u) => u.summary.hasChanges);
   const unchanged = units.filter((u) => !u.summary.hasChanges);
   const destroys = changed.some((u) => u.summary.delete || u.summary.replace);
+  const jobSummary = maxBody > MAX_COMMENT;
 
   const head = [`<!-- ${marker} -->`, `### ${title}`, ''];
 
@@ -72,7 +74,21 @@ export function render(units, { title, marker, maxBody = MAX_COMMENT, truncatedH
     return [...head, `No changes in ${units.length} unit${units.length === 1 ? '' : 's'}.`, '', planInfo(units)].join('\n');
   }
 
-  const body = [
+  const truncated = `\n\n_Output truncated: too many changes to fit.${truncatedHint ? ` ${truncatedHint}` : ''}_`;
+  const findings = changed.flatMap((u) => u.summary.security.map((f) => ({ unit: u.unit, ...f })));
+  const warning = destroys ? '> [!WARNING]\n> This plan destroys or replaces resources.\n' : '';
+  const securityHead = findings.length
+    ? [
+      '> [!CAUTION]',
+      `> **${findings.length} security-sensitive change${findings.length === 1 ? '' : 's'}.** Review before merging.`,
+      '',
+      '| Unit | Resource | Category | Change |',
+      '| --- | --- | --- | --- |',
+    ].join('\n')
+    : '';
+
+  // GitHub counts the step summary limit in bytes, so measure bytes for both limits.
+  let text = [
     ...head,
     `**${changed.length}** of ${units.length} units have changes.`,
     '',
@@ -80,27 +96,59 @@ export function render(units, { title, marker, maxBody = MAX_COMMENT, truncatedH
     '',
     '| Unit | Add | Change | Replace | Destroy | Import / Move / Forget |',
     '| --- | ---: | ---: | ---: | ---: | ---: |',
-    ...changed.map(row),
-    '',
-  ];
-  if (destroys) {
-    body.push('> [!WARNING]', '> This plan destroys or replaces resources.', '');
+  ].join('\n');
+  let size = bytes(text);
+  const room = maxBody - RESERVE - bytes(truncated);
+  const fits = (block, reserve = 0) => size + 1 + bytes(block) + reserve <= room;
+  const push = (block) => {
+    text += `\n${block}`;
+    size += 1 + bytes(block);
+  };
+  let cut = false;
+
+  // The destroy warning and the security callout always get their room, even when the unit
+  // table has to be cut.
+  const findingRow = (f) => `| ${code(f.unit)} | ${code(f.address)} | ${cell(f.category)} | ${cell(f.message)} |`;
+  // Also leaves room for the '…and N more units' note that a cut table adds before them.
+  const riskRoom = 64 + (warning ? bytes(warning) + 1 : 0) + (securityHead ? bytes(securityHead) + bytes(findingRow(findings[0])) + 3 : 0);
+  let shownUnits = 0;
+  while (shownUnits < changed.length && fits(row(changed[shownUnits]), riskRoom)) push(row(changed[shownUnits++]));
+  if (shownUnits < changed.length) {
+    cut = true;
+    push(`\n_…and ${changed.length - shownUnits} more units._`);
   }
-  body.push(...securitySection(changed, maxBody > MAX_COMMENT ? Infinity : 50));
+  push('');
+  if (warning) push(warning);
 
-  const footer = unchanged.length
-    ? ['', `<details><summary>${unchanged.length} unit(s) without changes</summary>`, '', ...unchanged.map((u) => `- \`${u.unit}\``), '</details>']
-    : [];
-
-  let text = body.join('\n');
-  const truncated = `\n\n_Output truncated: too many changes to fit.${truncatedHint ? ` ${truncatedHint}` : ''}_`;
-  for (const unit of changed) {
-    const block = `\n${details(unit)}`;
-    if (text.length + block.length + truncated.length > maxBody) {
-      return text + truncated;
+  if (securityHead) {
+    push(securityHead);
+    const cap = jobSummary ? Infinity : 50;
+    let shown = 0;
+    while (shown < findings.length && shown < cap) {
+      const line = findingRow(findings[shown]);
+      if (!fits(line)) {
+        cut = true;
+        break;
+      }
+      push(line);
+      shown += 1;
     }
-    text += block;
+    if (shown < findings.length) {
+      push(`\n_…and ${findings.length - shown} more. ${jobSummary ? 'See the `security-findings` output for the full list.' : 'See the job summary.'}_`);
+    }
+    push('');
   }
-  const tail = footer.join('\n');
-  return text.length + tail.length > maxBody ? text + truncated : text + tail;
+  if (cut) return text + truncated;
+
+  for (const unit of changed) {
+    const block = details(unit);
+    if (!fits(block)) return text + truncated;
+    push(block);
+  }
+  if (unchanged.length) {
+    const footer = ['', `<details><summary>${unchanged.length} unit(s) without changes</summary>`, '', ...unchanged.map((u) => `- ${code(u.unit)}`), '</details>'].join('\n');
+    if (!fits(footer)) return text + truncated;
+    push(footer);
+  }
+  return text;
 }
