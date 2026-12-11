@@ -25,7 +25,7 @@ inputs:
     description: Fail the step on destroys. true fails on any destroy or replace, protected only on protected-resources, false never. The comment is still posted.
     default: 'false'
   protected-resources:
-    description: Resources whose destroy or replace is named in the comment: patterns on the resource type, address or previous address, where * matches any characters, separated by newlines, commas or spaces; or the aws-stateful preset.
+    description: 'Resources whose destroy or replace is named in the comment: patterns on the resource type, address or previous address, where * matches any characters, separated by newlines, commas or spaces; or the aws-stateful preset.'
     default: ''
   security-checks:
     description: Flag security-sensitive AWS changes, such as ingress open to the internet or IAM wildcards.
