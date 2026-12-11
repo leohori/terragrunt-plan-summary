@@ -1,0 +1,33 @@
+name: Bug report
+description: The summary is wrong, or the action fails.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you expected, and what the comment or the log showed instead.
+    validations:
+      required: true
+  - type: textarea
+    id: workflow
+    attributes:
+      label: Workflow step
+      description: The step that runs the action, and the plan step before it.
+      render: yaml
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Action version, Terragrunt version and Terraform or OpenTofu version.
+      placeholder: v0.3.0, Terragrunt 0.82.3, Terraform 1.14.4
+    validations:
+      required: true
+  - type: textarea
+    id: plan
+    attributes:
+      label: Plan excerpt (optional)
+      description: The relevant part of a tfplan.json. Remove any sensitive values first.
+      render: json
