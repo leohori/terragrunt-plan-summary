@@ -4,9 +4,15 @@ All notable changes to this action. Versions follow [Semantic Versioning](https:
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-11
+
 ### Added
 
-- Security-sensitive AWS changes are flagged in the comment: ingress opened to the internet, IAM wildcards and `AdministratorAccess`, public resource and trust policies, S3 public access, missing encryption, KMS key deletion or rotation off, and logging turned off. Only risk introduced by the plan is reported. New inputs `security-checks` and `fail-on-security-findings`, and outputs `has-security-findings` and `security-findings`.
+- Security-sensitive AWS changes are flagged in the comment: ingress opened to the internet, IAM wildcards and `AdministratorAccess`, public resource and trust policies, S3 public access, missing encryption, KMS key deletion or rotation off, and logging turned off. Only risk introduced by the plan is reported. New inputs `security-checks` and `fail-on-security-findings`, and outputs `has-security-findings` and `security-findings`. ([#9](https://github.com/leohori/terragrunt-plan-summary/pull/9))
+
+### Fixed
+
+- The comment and job summary always stay within GitHub's size limits and keep the destroy warning when the unit table is cut. Plan values render as literal text. ([#9](https://github.com/leohori/terragrunt-plan-summary/pull/9))
 
 ## [0.3.0] - 2026-12-10
 
@@ -26,6 +32,7 @@ All notable changes to this action. Versions follow [Semantic Versioning](https:
 
 - First release: one sticky pull request comment built from the JSON plans of `terragrunt run --all plan --json-out-dir`, with a per-unit table, a destroy warning, the job summary and the `has-changes`, `has-destroys` and `changed-units` outputs.
 
+[0.4.0]: https://github.com/leohori/terragrunt-plan-summary/releases/tag/v0.4.0
 [0.3.0]: https://github.com/leohori/terragrunt-plan-summary/releases/tag/v0.3.0
 [0.2.0]: https://github.com/leohori/terragrunt-plan-summary/releases/tag/v0.2.0
 [0.1.0]: https://github.com/leohori/terragrunt-plan-summary/releases/tag/v0.1.0
