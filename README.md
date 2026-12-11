@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/leohori/terragrunt-plan-summary/actions/workflows/ci.yml/badge.svg)](https://github.com/leohori/terragrunt-plan-summary/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/leohori/terragrunt-plan-summary)](https://github.com/leohori/terragrunt-plan-summary/releases)
+[![GitHub Marketplace](https://img.shields.io/badge/Marketplace-Terragrunt%20Plan%20Summary-blue?logo=github)](https://github.com/marketplace/actions/terragrunt-plan-summary)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/leohori/terragrunt-plan-summary/badge)](https://scorecard.dev/viewer/?uri=github.com/leohori/terragrunt-plan-summary)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
