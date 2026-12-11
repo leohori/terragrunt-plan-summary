@@ -32,7 +32,7 @@ export async function run() {
   const files = await findPlanFiles(planDir, input('plan-file-name', 'tfplan.json'));
   const units = [];
   for (const { unit, file } of files) {
-    units.push({ unit, summary: summarizePlan(await loadPlan(file)) });
+    units.push({ unit, summary: summarizePlan(await loadPlan(file), { security: input('security-checks', 'true') === 'true' }) });
   }
 
   const body = render(units, { title, marker, truncatedHint: 'See the job summary for the full list.' });
@@ -42,17 +42,25 @@ export async function run() {
   await setOutput('has-changes', String(changed.length > 0));
   await setOutput('has-destroys', String(changed.some((u) => u.summary.delete || u.summary.replace)));
   await setOutput('changed-units', JSON.stringify(changed.map((u) => u.unit)));
+  const findings = units.flatMap((u) => u.summary.security.map((f) => ({ unit: u.unit, ...f })));
+  await setOutput('has-security-findings', String(findings.length > 0));
+  await setOutput('security-findings', JSON.stringify(findings));
   if (process.env.GITHUB_STEP_SUMMARY) {
     await appendFile(process.env.GITHUB_STEP_SUMMARY, `${fullBody}\n`);
   }
 
   if (input('comment', 'true') === 'true') await comment(marker, body);
 
-  // Fails after the comment is posted, so the PR still shows what would be destroyed.
+  // Fails after the comment is posted, so the PR still shows what tripped the check.
+  const errors = [];
   const destroying = changed.filter((u) => u.summary.delete || u.summary.replace).map((u) => u.unit);
   if (destroying.length && input('fail-on-destroy', 'false') === 'true') {
-    throw new Error(`The plan destroys or replaces resources in: ${destroying.join(', ')}.`);
+    errors.push(`The plan destroys or replaces resources in: ${destroying.join(', ')}.`);
   }
+  if (findings.length && input('fail-on-security-findings', 'false') === 'true') {
+    errors.push(`The plan has ${findings.length} security-sensitive change${findings.length === 1 ? '' : 's'}.`);
+  }
+  if (errors.length) throw new Error(errors.join(' '));
 }
 
 async function comment(marker, body) {

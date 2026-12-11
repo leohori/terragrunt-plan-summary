@@ -58,3 +58,43 @@ test('fail-on-destroy fails the step after writing the outputs', async () => {
   assert.match(err.stdout, /::error::The plan destroys or replaces resources in: app\./);
   assert.match(await readFile(output, 'utf8'), /has-destroys<<EOF_\w+\ntrue\n/);
 });
+
+test('reports security findings and can fail on them', async () => {
+  const tmp = await mkdtemp(path.join(tmpdir(), 'tps-'));
+  const output = path.join(tmp, 'output');
+  const summary = path.join(tmp, 'summary.md');
+  await writeFile(output, '');
+  await writeFile(summary, '');
+
+  const err = await run(process.execPath, [path.join(root, 'src/main.js')], {
+    env: {
+      ...process.env,
+      'INPUT_PLAN-DIR': path.join(root, 'test/fixtures/security'),
+      INPUT_COMMENT: 'false',
+      'INPUT_FAIL-ON-SECURITY-FINDINGS': 'true',
+      GITHUB_OUTPUT: output,
+      GITHUB_STEP_SUMMARY: summary,
+    },
+  }).catch((e) => e);
+
+  assert.equal(err.code, 1);
+  assert.match(err.stdout, /::error::The plan has 24 security-sensitive changes\./);
+  const outputs = await readFile(output, 'utf8');
+  assert.match(outputs, /has-security-findings<<EOF_\w+\ntrue\n/);
+  const findings = JSON.parse(outputs.match(/^security-findings<<EOF_\w+\n(.*)\n/m)[1]);
+  assert.equal(findings.length, 24);
+  assert.deepEqual(Object.keys(findings[0]).sort(), ['address', 'category', 'message', 'unit']);
+  const md = await readFile(summary, 'utf8');
+  assert.match(md, /\*\*24 security-sensitive changes\.\*\*/);
+  assert.match(md, /\| `updates` \| `aws_security_group.app` \| Network exposure \| Ingress open to the internet \(0\.0\.0\.0\/0\): tcp\/22 \|/);
+});
+
+test('security-checks false turns the findings off', async () => {
+  const tmp = await mkdtemp(path.join(tmpdir(), 'tps-'));
+  const output = path.join(tmp, 'output');
+  await writeFile(output, '');
+  await run(process.execPath, [path.join(root, 'src/main.js')], {
+    env: { ...process.env, 'INPUT_PLAN-DIR': path.join(root, 'test/fixtures/security'), INPUT_COMMENT: 'false', 'INPUT_SECURITY-CHECKS': 'false', GITHUB_OUTPUT: output },
+  });
+  assert.match(await readFile(output, 'utf8'), /has-security-findings<<EOF_\w+\nfalse\n/);
+});

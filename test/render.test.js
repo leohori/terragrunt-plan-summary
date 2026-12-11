@@ -69,3 +69,73 @@ test('shows the Terraform version and the unchanged resource count', () => {
   const mixed = render([{ unit: 'a', summary: plan('1.12.2', [['no-op']]) }, { unit: 'b', summary: plan('1.9.0', [['no-op']]) }], opts);
   assert.match(mixed, /Mixed Terraform versions: 1\.12\.2, 1\.9\.0 · 2 resources without changes/);
 });
+
+function withFindings(name, findings) {
+  const summary = summarizePlan({ resource_changes: [{ address: 'r.a', change: { actions: ['create'] } }] });
+  summary.security = findings;
+  return { unit: name, summary };
+}
+
+test('addresses in the security table cannot inject Markdown, links or mentions', () => {
+  const address = 'aws_s3_bucket_policy.p["x` [click](https://evil.example) @someone `y|z"]';
+  const body = render([withFindings('app', [{ address, category: 'Data exposure', message: 'a | b\nc' }])], opts);
+  const line = body.split('\n').find((l) => l.includes('click'));
+  assert.ok(line.includes('``aws_s3_bucket_policy.p["x` [click](https://evil.example) @someone `y\\|z"]``'), line);
+  assert.ok(line.endsWith('| a \\| b c |'), line);
+});
+
+test('the security table never pushes the comment past the limit', () => {
+  const long = 'module.x["' + 'k'.repeat(1350) + '"].aws_security_group_rule.r';
+  const findings = Array.from({ length: 60 }, (_, i) => ({ address: `${long}${i}`, category: 'Network exposure', message: 'Ingress open to the internet (0.0.0.0/0): tcp/443' }));
+  const body = render([withFindings('app', findings)], opts);
+  assert.ok(body.length <= MAX_COMMENT, String(body.length));
+  assert.match(body, /…and \d+ more\. See the job summary\./);
+});
+
+test('the job summary stays under its limit and points to the output for the rest', () => {
+  const findings = Array.from({ length: 16000 }, (_, i) => ({ address: `aws_security_group_rule.r${'x'.repeat(100)}${i}`, category: 'Network exposure', message: 'Ingress open to the internet (0.0.0.0/0): tcp/443' }));
+  const body = render([withFindings('app', findings)], { ...opts, maxBody: 1000000 });
+  assert.ok(body.length <= 1000000, String(body.length));
+  assert.match(body, /See the `security-findings` output for the full list\./);
+});
+
+test('a cut unit table keeps the destroy warning and the security callout', () => {
+  const many = Array.from({ length: 1500 }, (_, i) => unit(`some/long/path/to/unit-number-${i}`, [['delete']]));
+  many.push(withFindings('last', [{ address: 'aws_security_group.web', category: 'Network exposure', message: 'Ingress open to the internet (0.0.0.0/0): tcp/22' }]));
+  const body = render(many, opts);
+  assert.ok(body.length <= MAX_COMMENT);
+  assert.match(body, /\[!WARNING\]/);
+  assert.match(body, /\*\*1 security-sensitive change\.\*\*/);
+  assert.match(body, /aws_security_group\.web/);
+  assert.match(body, /…and \d+ more units\./);
+});
+
+test('callouts and the table header are never dropped while later rows still fit', () => {
+  const f = { address: 'aws_s3.b', category: 'Data', message: 'Public' };
+  for (let maxBody = 500; maxBody < 1200; maxBody++) {
+    const body = render([withFindings('a', [f])], { ...opts, maxBody });
+    if (body.includes('`aws_s3.b`')) assert.ok(body.includes('[!CAUTION]') && body.includes('| Unit | Resource |'), String(maxBody));
+  }
+});
+
+test('the job summary budget is measured in bytes', () => {
+  const findings = Array.from({ length: 12000 }, (_, i) => ({ address: `aws_s3_bucket.tenant["顧客データ保管庫-${i}-東京リージョン本番環境"]`, category: 'Data exposure', message: 'Bucket ACL grants public access' }));
+  const body = render([withFindings('app', findings)], { ...opts, maxBody: 1000000 });
+  assert.ok(Buffer.byteLength(body, 'utf8') <= 1000000);
+});
+
+test('a cut unit table always leaves room for at least one finding row', () => {
+  for (let pad = 1; pad < 40; pad++) {
+    const units = [withFindings('net', [{ address: 'aws_security_group_rule.ssh', category: 'Network exposure', message: 'Ingress open to the internet (0.0.0.0/0): tcp/22' }])];
+    for (let i = 0; i < 3000; i++) units.push(unit(`live/u${String(i).padStart(pad, '0')}`, [['create']]));
+    const body = render(units, opts);
+    assert.ok(body.length <= MAX_COMMENT);
+    assert.ok(body.includes('aws_security_group_rule.ssh'), `pad ${pad}`);
+  }
+});
+
+test('a unit name with blank lines stays inside its summary', () => {
+  const body = render([unit('live/a\r\n\r\n[click](https://evil.example) @someone', [['create']])], opts);
+  const summary = body.split('\n').find((l) => l.startsWith('<details><summary><code>live/a'));
+  assert.ok(summary?.includes('[click]') && summary.endsWith('</code></summary>'), summary);
+});
