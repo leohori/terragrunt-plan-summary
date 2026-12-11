@@ -139,3 +139,18 @@ test('a unit name with blank lines stays inside its summary', () => {
   const summary = body.split('\n').find((l) => l.startsWith('<details><summary><code>live/a'));
   assert.ok(summary?.includes('[click]') && summary.endsWith('</code></summary>'), summary);
 });
+
+test('names protected resources in the destroy warning, capped in the comment', () => {
+  const summary = summarizePlan({ resource_changes: Array.from({ length: 12 }, (_, i) => ({ address: `aws_s3_bucket.b${i}`, type: 'aws_s3_bucket', change: { actions: ['delete'] } })) }, { protectedPatterns: ['aws_s3_bucket'] });
+  const body = render([{ unit: 'data', summary }], opts);
+  assert.match(body, /> This plan destroys or replaces resources, including \*\*12 protected resources\*\*:/);
+  assert.match(body, /> - `aws_s3_bucket\.b0` in `data` \(delete\)/);
+  assert.match(body, /> - …and 2 more\. See the `protected-destroys` output\./);
+  const full = render([{ unit: 'data', summary }], { ...opts, maxBody: 1000000 });
+  assert.doesNotMatch(full, /more\. See the `protected-destroys`/);
+});
+
+test('a pipe in a protected address shows as is in the warning list', () => {
+  const summary = summarizePlan({ resource_changes: [{ address: 'module.db["a|b"].aws_db_instance.this', type: 'aws_db_instance', change: { actions: ['delete'] } }] }, { protectedPatterns: ['aws_db_instance'] });
+  assert.match(render([{ unit: 'live/x', summary }], opts), /> - `module\.db\["a\|b"\]\.aws_db_instance\.this` in `live\/x` \(delete\)/);
+});

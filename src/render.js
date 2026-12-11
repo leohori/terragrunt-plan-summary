@@ -15,9 +15,10 @@ const html = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').repla
 
 // A table cell. Plan values such as addresses go in a code span, so Markdown, links and
 // mentions in them stay literal; the fence is longer than any backtick run inside.
+// Pipes are escaped only in table cells; elsewhere the backslash would show.
 const cell = (s) => oneLine(s).replaceAll('|', '\\|');
-function code(s) {
-  const text = cell(s);
+function code(s, { table = true } = {}) {
+  const text = table ? cell(s) : oneLine(s);
   const fence = '`'.repeat(longestRun(text, '`') + 1);
   const pad = text.startsWith('`') || text.endsWith('`') ? ' ' : '';
   return `${fence}${pad}${text}${pad}${fence}`;
@@ -76,7 +77,18 @@ export function render(units, { title, marker, maxBody = MAX_COMMENT, truncatedH
 
   const truncated = `\n\n_Output truncated: too many changes to fit.${truncatedHint ? ` ${truncatedHint}` : ''}_`;
   const findings = changed.flatMap((u) => u.summary.security.map((f) => ({ unit: u.unit, ...f })));
-  const warning = destroys ? '> [!WARNING]\n> This plan destroys or replaces resources.\n' : '';
+  // Protected destroys go in the warning, which always keeps its room; the list is capped.
+  const protectedRows = changed.flatMap((u) => (u.summary.protected ?? []).map((r) => ({ unit: u.unit, ...r })));
+  const protectedCap = jobSummary ? 50 : 10;
+  const warning = !destroys ? '' : [
+    '> [!WARNING]',
+    protectedRows.length
+      ? `> This plan destroys or replaces resources, including **${protectedRows.length} protected resource${protectedRows.length === 1 ? '' : 's'}**:`
+      : '> This plan destroys or replaces resources.',
+    ...protectedRows.slice(0, protectedCap).map((r) => `> - ${code(r.address, { table: false })} in ${code(r.unit, { table: false })} (${r.action})`),
+    ...(protectedRows.length > protectedCap ? [`> - …and ${protectedRows.length - protectedCap} more. See the \`protected-destroys\` output.`] : []),
+    '',
+  ].join('\n');
   const securityHead = findings.length
     ? [
       '> [!CAUTION]',

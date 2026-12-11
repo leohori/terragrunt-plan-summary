@@ -98,3 +98,33 @@ test('security-checks false turns the findings off', async () => {
   });
   assert.match(await readFile(output, 'utf8'), /has-security-findings<<EOF_\w+\nfalse\n/);
 });
+
+test('fail-on-destroy protected fails only on protected resources', async () => {
+  const tmp = await mkdtemp(path.join(tmpdir(), 'tps-'));
+  const output = path.join(tmp, 'output');
+  await writeFile(output, '');
+  const env = (patterns) => ({
+    ...process.env,
+    'INPUT_PLAN-DIR': path.join(root, 'test/fixtures/stack'),
+    INPUT_COMMENT: 'false',
+    'INPUT_FAIL-ON-DESTROY': 'protected',
+    'INPUT_PROTECTED-RESOURCES': patterns,
+    GITHUB_OUTPUT: output,
+  });
+
+  const err = await run(process.execPath, [path.join(root, 'src/main.js')], { env: env('terraform_data.service') }).catch((e) => e);
+  assert.equal(err.code, 1);
+  assert.match(err.stdout, /::error::The plan destroys or replaces 1 protected resource: app: terraform_data\.service\./);
+  assert.match(await readFile(output, 'utf8'), /protected-destroys<<EOF_\w+\n\[\{"unit":"app","address":"terraform_data\.service","action":"replace"\}\]\n/);
+
+  // The other destroys in the plan don't match, so the step passes.
+  await run(process.execPath, [path.join(root, 'src/main.js')], { env: env('aws-stateful') });
+});
+
+test('fail-on-destroy rejects unknown values', async () => {
+  const err = await run(process.execPath, [path.join(root, 'src/main.js')], {
+    env: { ...process.env, 'INPUT_PLAN-DIR': path.join(root, 'test/fixtures/stack'), INPUT_COMMENT: 'false', 'INPUT_FAIL-ON-DESTROY': 'yes' },
+  }).catch((e) => e);
+  assert.equal(err.code, 1);
+  assert.match(err.stdout, /fail-on-destroy must be true, false or protected/);
+});

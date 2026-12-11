@@ -1,6 +1,7 @@
 // Turns a `terraform show -json` plan into per-action counts and a resource list.
 
 import { planContext, securityFindings } from './security.js';
+import { protectionMatcher } from './protect.js';
 
 export const ACTIONS = ['replace', 'delete', 'update', 'create', 'forget', 'import', 'move'];
 
@@ -33,8 +34,9 @@ function resourceAction(rc) {
   return 'no-op';
 }
 
-export function summarizePlan(plan, { security = true } = {}) {
-  const summary = { resources: [], security: [], unchanged: 0, terraformVersion: plan.terraform_version ?? null, errored: Boolean(plan.errored) };
+export function summarizePlan(plan, { security = true, protectedPatterns = [] } = {}) {
+  const isProtected = protectionMatcher(protectedPatterns);
+  const summary = { resources: [], security: [], protected: [], unchanged: 0, terraformVersion: plan.terraform_version ?? null, errored: Boolean(plan.errored) };
   for (const a of ACTIONS) summary[a] = 0;
   const ctx = security ? planContext(plan.resource_changes, plan.configuration) : null;
 
@@ -45,9 +47,14 @@ export function summarizePlan(plan, { security = true } = {}) {
     if (action === 'no-op') summary.unchanged += 1;
     if (!ACTIONS.includes(action)) continue;
     summary[action] += 1;
-    summary.resources.push({ address: rc.address, action, from: action === 'move' ? rc.previous_address : undefined });
+    const from = rc.previous_address && rc.previous_address !== rc.address ? rc.previous_address : undefined;
+    summary.resources.push({ address: rc.address, action, from: action === 'move' ? from : undefined });
+    if ((action === 'delete' || action === 'replace') && isProtected({ type: rc.type, address: rc.address, from })) {
+      summary.protected.push({ address: rc.address, action });
+    }
   }
 
+  summary.protected.sort((a, b) => a.address.localeCompare(b.address));
   summary.resources.sort(
     (a, b) => ACTIONS.indexOf(a.action) - ACTIONS.indexOf(b.action) || a.address.localeCompare(b.address),
   );

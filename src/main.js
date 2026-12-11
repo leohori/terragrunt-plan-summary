@@ -3,6 +3,7 @@ import { findPlanFiles, loadPlan } from './collect.js';
 import { summarizePlan } from './plan.js';
 import { render, MAX_STEP_SUMMARY } from './render.js';
 import { upsertComment } from './github.js';
+import { parsePatterns } from './protect.js';
 
 function input(name, fallback = '') {
   const value = process.env[`INPUT_${name.replace(/ /g, '_').toUpperCase()}`];
@@ -29,10 +30,20 @@ export async function run() {
   const marker = header ? `terragrunt-plan-summary:${header}` : 'terragrunt-plan-summary';
   const title = input('title', 'Terragrunt plan');
 
+  const failOnDestroy = input('fail-on-destroy', 'false').toLowerCase();
+  if (!['true', 'false', 'protected'].includes(failOnDestroy)) {
+    throw new Error(`Input fail-on-destroy must be true, false or protected, not "${failOnDestroy}".`);
+  }
+  const protectedPatterns = parsePatterns(input('protected-resources'), (message) => console.log(`::warning::${message}`));
+  if (failOnDestroy === 'protected' && !protectedPatterns.length) {
+    console.log('::warning::fail-on-destroy is "protected" but protected-resources is empty, so no destroy fails the step.');
+  }
+
   const files = await findPlanFiles(planDir, input('plan-file-name', 'tfplan.json'));
   const units = [];
+  const security = input('security-checks', 'true') === 'true';
   for (const { unit, file } of files) {
-    units.push({ unit, summary: summarizePlan(await loadPlan(file), { security: input('security-checks', 'true') === 'true' }) });
+    units.push({ unit, summary: summarizePlan(await loadPlan(file), { security, protectedPatterns }) });
   }
 
   const body = render(units, { title, marker, truncatedHint: 'See the job summary for the full list.' });
@@ -45,6 +56,8 @@ export async function run() {
   const findings = units.flatMap((u) => u.summary.security.map((f) => ({ unit: u.unit, ...f })));
   await setOutput('has-security-findings', String(findings.length > 0));
   await setOutput('security-findings', JSON.stringify(findings));
+  const protectedDestroys = units.flatMap((u) => u.summary.protected.map((r) => ({ unit: u.unit, ...r })));
+  await setOutput('protected-destroys', JSON.stringify(protectedDestroys));
   if (process.env.GITHUB_STEP_SUMMARY) {
     await appendFile(process.env.GITHUB_STEP_SUMMARY, `${fullBody}\n`);
   }
@@ -54,8 +67,12 @@ export async function run() {
   // Fails after the comment is posted, so the PR still shows what tripped the check.
   const errors = [];
   const destroying = changed.filter((u) => u.summary.delete || u.summary.replace).map((u) => u.unit);
-  if (destroying.length && input('fail-on-destroy', 'false') === 'true') {
+  if (destroying.length && failOnDestroy === 'true') {
     errors.push(`The plan destroys or replaces resources in: ${destroying.join(', ')}.`);
+  }
+  if (protectedDestroys.length && failOnDestroy === 'protected') {
+    const count = protectedDestroys.length;
+    errors.push(`The plan destroys or replaces ${count} protected resource${count === 1 ? '' : 's'}: ${protectedDestroys.slice(0, 10).map((r) => `${r.unit}: ${r.address}`).join(', ')}${count > 10 ? ', …' : ''}.`);
   }
   if (findings.length && input('fail-on-security-findings', 'false') === 'true') {
     errors.push(`The plan has ${findings.length} security-sensitive change${findings.length === 1 ? '' : 's'}.`);

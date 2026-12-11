@@ -22,8 +22,11 @@ inputs:
     description: Post or update the PR comment. With false, only the job summary is written.
     default: 'true'
   fail-on-destroy:
-    description: Fail the step when any unit destroys or replaces a resource. The comment is still posted.
+    description: Fail the step on destroys. true fails on any destroy or replace, protected only on protected-resources, false never. The comment is still posted.
     default: 'false'
+  protected-resources:
+    description: 'Resources whose destroy or replace is named in the comment: patterns on the resource type, address or previous address, where * matches any characters, separated by newlines, commas or spaces; or the aws-stateful preset.'
+    default: ''
   security-checks:
     description: Flag security-sensitive AWS changes, such as ingress open to the internet or IAM wildcards.
     default: 'true'
@@ -44,6 +47,8 @@ outputs:
     description: true when at least one unit destroys or replaces a resource.
   changed-units:
     description: JSON array of the units with changes.
+  protected-destroys:
+    description: JSON array of the protected resources the plan destroys or replaces, each with unit, address and action.
   has-security-findings:
     description: true when the plan has at least one security-sensitive change.
   security-findings:
