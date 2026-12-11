@@ -70,11 +70,13 @@ The action reads the before and after values of each AWS resource in the plan an
 
 | Category | Flagged when the plan… |
 | --- | --- |
-| Network exposure | Opens ingress to `0.0.0.0/0` or `::/0` (security groups and their rules), makes an RDS instance publicly accessible, or opens the EKS API endpoint to the internet |
-| IAM | Allows all actions (`*`) or all IAM actions (`iam:*`), uses `Allow` with `NotAction`, or attaches `AdministratorAccess` |
-| Data exposure | Allows any principal without a condition in a resource or trust policy, turns off an S3 public access block setting, removes a public access block, or sets a public bucket ACL |
-| Encryption | Creates unencrypted RDS or EBS storage, turns off EBS encryption by default or KMS key rotation, deletes or replaces a KMS key, or removes a bucket's encryption configuration |
+| Network exposure | Opens ingress to `0.0.0.0/0` or `::/0` (security groups, including the default one, and their rules), makes an RDS instance publicly accessible, or opens the EKS API endpoint to the internet |
+| IAM | Allows all actions (`*`) or all IAM actions (`iam:*`), or uses `Allow` with `NotAction`, in a policy, role inline policy or SSO permission set; or attaches `AdministratorAccess` |
+| Data exposure | Allows any principal (or uses `NotPrincipal`) without a condition that limits the caller, in a resource or trust policy; lets any principal invoke a Lambda function; turns off or removes an S3 public access block; or makes a bucket ACL public |
+| Encryption | Creates an unencrypted RDS database or EBS volume, turns off EBS encryption by default or KMS key rotation, deletes or replaces a KMS key, or removes a bucket's encryption configuration |
 | Logging | Turns off or deletes CloudTrail, GuardDuty or AWS Config recording, or deletes a VPC flow log |
+
+Changes are judged in the context of the whole plan: narrowing an open rule, moving a rule to a separate rule resource, or deleting a bucket or VPC together with its children is not reported.
 
 To fail the check on findings, set `fail-on-security-findings: true`. To turn the checks off, set `security-checks: false`. The rules complement a static scanner such as checkov or tfsec, which reads the code, by reporting what the plan is about to change.
 
