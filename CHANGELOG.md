@@ -4,6 +4,10 @@ All notable changes to this action. Versions follow [Semantic Versioning](https:
 
 ## [Unreleased]
 
+### Added
+
+- `protected-resources` input: patterns on the resource type, address or previous address (`*` matches any characters), or the `aws-stateful` preset. Their destroys and replacements are named in the comment and in the new `protected-destroys` output, and `fail-on-destroy: protected` fails the step only on them.
+
 ## [0.4.0] - 2026-12-11
 
 ### Added
