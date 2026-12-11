@@ -5,17 +5,17 @@ import { summarizePlan } from '../src/plan.js';
 import { readFileSync } from 'node:fs';
 
 test('parses patterns from lines, commas and comments, and expands presets', () => {
-  assert.deepEqual(parsePatterns('aws_db_instance, aws_s3_bucket\n\n# a comment\nmodule.net.*  # trailing\n'), ['aws_db_instance', 'aws_s3_bucket', 'module.net.*']);
+  assert.deepEqual(parsePatterns('aws_db_instance, aws_s3_bucket\n\n# a comment\nmodule.legacy_vpc.*  # trailing\n'), ['aws_db_instance', 'aws_s3_bucket', 'module.legacy_vpc.*']);
   assert.deepEqual(parsePatterns(''), []);
   assert.ok(parsePatterns('aws-stateful').includes('aws_rds_cluster'));
   assert.equal(parsePatterns('aws-stateful, aws_rds_cluster').length, PRESETS['aws-stateful'].length);
 });
 
 test('matches the whole type or address, with * as a wildcard', () => {
-  const match = protectionMatcher(parsePatterns('aws_s3_bucket, module.net.*, aws_fsx_*_file_system'));
+  const match = protectionMatcher(parsePatterns('aws_s3_bucket, module.legacy_vpc.*, aws_fsx_*_file_system'));
   assert.ok(match({ type: 'aws_s3_bucket', address: 'aws_s3_bucket.logs' }));
   assert.ok(!match({ type: 'aws_s3_bucket_policy', address: 'aws_s3_bucket_policy.logs' }));
-  assert.ok(match({ type: 'aws_vpc', address: 'module.net.aws_vpc.main' }));
+  assert.ok(match({ type: 'aws_vpc', address: 'module.legacy_vpc.aws_vpc.main' }));
   assert.ok(match({ type: 'aws_fsx_lustre_file_system', address: 'aws_fsx_lustre_file_system.x' }));
   // Regex characters in patterns are literal.
   assert.ok(protectionMatcher(['aws_s3_bucket.b["a.b"]'])({ type: 'aws_s3_bucket', address: 'aws_s3_bucket.b["a.b"]' }));
@@ -43,8 +43,8 @@ test('summarizePlan lists protected resources that are destroyed or replaced, no
 });
 
 test('a moved resource is matched by its old address too', () => {
-  const plan = { resource_changes: [{ address: 'module.b.aws_vpc.main', previous_address: 'module.net.aws_vpc.main', type: 'aws_vpc', change: { actions: ['delete', 'create'] } }] };
-  assert.equal(summarizePlan(plan, { protectedPatterns: ['module.net.*'] }).protected.length, 1);
+  const plan = { resource_changes: [{ address: 'module.b.aws_vpc.main', previous_address: 'module.legacy_vpc.aws_vpc.main', type: 'aws_vpc', change: { actions: ['delete', 'create'] } }] };
+  assert.equal(summarizePlan(plan, { protectedPatterns: ['module.legacy_vpc.*'] }).protected.length, 1);
 });
 
 test('every aws-stateful entry is a real AWS provider resource type', () => {
