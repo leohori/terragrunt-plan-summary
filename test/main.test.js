@@ -115,7 +115,7 @@ test('fail-on-destroy protected fails only on protected resources', async () => 
   const err = await run(process.execPath, [path.join(root, 'src/main.js')], { env: env('terraform_data.service') }).catch((e) => e);
   assert.equal(err.code, 1);
   assert.match(err.stdout, /::error::The plan destroys or replaces 1 protected resource: app: terraform_data\.service\./);
-  assert.match(await readFile(output, 'utf8'), /protected-destroys<<EOF_\w+\n\[\{"unit":"app","address":"terraform_data\.service","action":"replace"\}\]\n/);
+  assert.match(await readFile(output, 'utf8'), /protected-destroys<<EOF_\w+\n\[\{"unit":"app","address":"terraform_data\.service","action":"replace","reason":"replace_because_cannot_update","forced_by":\["triggers_replace"\]\}\]\n/);
 
   // The other destroys in the plan don't match, so the step passes.
   await run(process.execPath, [path.join(root, 'src/main.js')], { env: env('aws-stateful') });

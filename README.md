@@ -6,7 +6,7 @@
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/leohori/terragrunt-plan-summary/badge)](https://scorecard.dev/viewer/?uri=github.com/leohori/terragrunt-plan-summary)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-A GitHub Action that turns a `terragrunt run --all plan` into one pull request comment: a table of the units with changes, a warning when something is destroyed or replaced (naming the resources you marked as protected), and the resource and output changes of each unit. Imports, moves and `removed` blocks count as changes too. It also flags security-sensitive AWS changes, such as ingress opened to the internet or an IAM wildcard. The comment is updated on every push instead of piling up.
+A GitHub Action that turns a `terragrunt run --all plan` into one pull request comment: a table of the units with changes, a warning when something is destroyed or replaced (naming the resources you marked as protected), and the resource and output changes of each unit, with the reason for every replace and destroy (the attribute that forces a replacement, a taint, a `-replace`, a removed resource block…). Imports, moves and `removed` blocks count as changes too. It also flags security-sensitive AWS changes, such as ingress opened to the internet or an IAM wildcard. The comment is updated on every push instead of piling up.
 
 <img src="docs/comment.png" alt="Pull request comment with a table of Terragrunt units and their planned changes, a destroy warning, and the resource list of one unit" width="720">
 
@@ -81,6 +81,20 @@ List the resources that must not be destroyed by accident in `protected-resource
 
 The `aws-stateful` preset covers resources that hold data, logs or keys: RDS, Aurora, DocumentDB, Neptune, Redshift, DynamoDB, Aurora DSQL, Keyspaces, Timestream, ElastiCache, MemoryDB, OpenSearch, S3 (including directory and table buckets), EFS, FSx, EBS volumes, Backup vaults, CloudWatch log groups, KMS keys, Secrets Manager secrets, MSK, Kinesis, SQS, Amazon MQ, ECR, Cognito user pools and Route 53 zones. See [`src/protect.js`](src/protect.js) for the exact list.
 
+### Why a resource is replaced
+
+A replacement in a plan usually raises the same question: what forces it? The comment answers it next to each replace and destroy, from the plan's `replace_paths` and `action_reason`:
+
+```diff
+-/+ aws_db_instance.main  (forced by availability_zone, engine)
+-/+ aws_instance.web  (tainted)
+-/+ aws_lambda_function.api  (requested with -replace)
+-   aws_s3_bucket.old  (removed from the configuration)
+-   aws_subnet.private[2]  (count index out of range)
+```
+
+A taint, a `-replace` or a `replace_triggered_by` is named as the cause even when Terraform also lists attributes. Paths show attribute names and list indices only: map keys and set elements can hold values, so they appear as `[…]`, as in `tags[…]`, and long paths are shortened.
+
 ### Security-sensitive changes
 
 The action reads the before and after values of each AWS resource in the plan and flags changes that add risk. Only risk introduced by the plan is reported, so a security group that was already open is not reported on every pull request. Findings never include attribute values from the plan.
@@ -144,7 +158,7 @@ Run the plan from the directory whose units the plans cover, so the report and `
 | `has-changes` | `true` when at least one unit has resource or output changes. |
 | `has-destroys` | `true` when at least one unit destroys or replaces a resource. |
 | `changed-units` | JSON array of the units with changes. |
-| `protected-destroys` | JSON array of the protected resources destroyed or replaced, each with `unit`, `address` and `action`. |
+| `protected-destroys` | JSON array of the protected resources destroyed or replaced, each with `unit`, `address`, `action` and, when the plan gives them, Terraform's `reason` (its `action_reason`) and the `forced_by` attributes that force a replacement. |
 | `has-failures` | `true` when the run report lists a failed or skipped unit, or is missing. |
 | `failed-units` | JSON array of the failed or skipped units, each with `unit`, `result` (`failed` or `early exit`) and, for a skipped unit, the `dependency` directory that failed; `ref` is set for runs over git refs. |
 | `has-security-findings` | `true` when the plan has at least one security-sensitive change. |

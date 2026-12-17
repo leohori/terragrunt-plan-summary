@@ -2,6 +2,7 @@
 
 import { planContext, securityFindings } from './security.js';
 import { protectionMatcher } from './protect.js';
+import { changeReason } from './reason.js';
 
 export const ACTIONS = ['replace', 'delete', 'update', 'create', 'forget', 'import', 'move'];
 
@@ -48,9 +49,10 @@ export function summarizePlan(plan, { security = true, protectedPatterns = [] } 
     if (!ACTIONS.includes(action)) continue;
     summary[action] += 1;
     const from = rc.previous_address && rc.previous_address !== rc.address ? rc.previous_address : undefined;
-    summary.resources.push({ address: rc.address, action, from: action === 'move' ? from : undefined });
+    const why = action === 'delete' || action === 'replace' ? changeReason(rc) : {};
+    summary.resources.push({ address: rc.address, action, from: action === 'move' ? from : undefined, ...why });
     if ((action === 'delete' || action === 'replace') && isProtected({ type: rc.type, address: rc.address, from })) {
-      summary.protected.push({ address: rc.address, action });
+      summary.protected.push({ address: rc.address, action, ...why });
     }
   }
 

@@ -54,7 +54,7 @@ outputs:
   changed-units:
     description: JSON array of the units with changes.
   protected-destroys:
-    description: JSON array of the protected resources the plan destroys or replaces, each with unit, address and action.
+    description: JSON array of the protected resources the plan destroys or replaces, each with unit, address, action and, when the plan gives them, reason (Terraform's action_reason) and forced_by (the attributes that force a replacement).
   has-failures:
     description: true when the run report lists a unit whose plan failed or was skipped, or when report-file is set but missing.
   failed-units:

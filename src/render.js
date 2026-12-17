@@ -1,5 +1,7 @@
 // Renders unit summaries as Markdown for the PR comment and the job summary.
 
+import { describeReason } from './reason.js';
+
 // GitHub rejects comment bodies over 65536 characters and step summaries over 1 MiB.
 export const MAX_COMMENT = 65000;
 export const MAX_STEP_SUMMARY = 1000000;
@@ -34,7 +36,8 @@ function row(unit) {
 
 function details(unit) {
   const lines = unit.summary.resources.map((r) => {
-    const suffix = r.action === 'move' ? `  (from ${oneLine(r.from)})` : r.action === 'forget' ? '  (removed from state only)' : '';
+    const why = describeReason(r, { format: oneLine });
+    const suffix = r.action === 'move' ? `  (from ${oneLine(r.from)})` : r.action === 'forget' ? '  (removed from state only)' : why ? `  (${why})` : '';
     return `${SYMBOL[r.action].padEnd(3)} ${oneLine(r.address)}${suffix}`;
   });
   for (const name of unit.summary.outputs) lines.push(`~   output.${oneLine(name)}`);
@@ -110,7 +113,10 @@ export function render(units, { title, marker, maxBody = MAX_COMMENT, truncatedH
     protectedRows.length
       ? `> This plan destroys or replaces resources, including **${protectedRows.length} protected resource${protectedRows.length === 1 ? '' : 's'}**:`
       : '> This plan destroys or replaces resources.',
-    ...protectedRows.slice(0, protectedCap).map((r) => `> - ${code(r.address, { table: false })} in ${code(r.unit, { table: false })} (${r.action})`),
+    ...protectedRows.slice(0, protectedCap).map((r) => {
+      const why = describeReason(r, { format: (p) => code(p, { table: false }) });
+      return `> - ${code(r.address, { table: false })} in ${code(r.unit, { table: false })} (${r.action}${why ? `, ${why}` : ''})`;
+    }),
     ...(protectedRows.length > protectedCap ? [`> - …and ${protectedRows.length - protectedCap} more. See the \`protected-destroys\` output.`] : []),
     '',
   ].join('\n');

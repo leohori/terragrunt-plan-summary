@@ -23,7 +23,7 @@
         "actions": [
           "delete",
           "create"
-        ]
+        ], "replace_paths": [["triggers_replace"]]
       },
       "action_reason": "replace_because_cannot_update"
     }

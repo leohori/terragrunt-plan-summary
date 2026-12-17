@@ -69,7 +69,13 @@ export async function run() {
   const findings = units.flatMap((u) => u.summary.security.map((f) => ({ unit: u.unit, ...f })));
   await setOutput('has-security-findings', String(findings.length > 0));
   await setOutput('security-findings', JSON.stringify(findings));
-  const protectedDestroys = units.flatMap((u) => u.summary.protected.map((r) => ({ unit: u.unit, ...r })));
+  const protectedDestroys = units.flatMap((u) => u.summary.protected.map((r) => ({
+    unit: u.unit,
+    address: r.address,
+    action: r.action,
+    ...(r.reason && { reason: r.reason }),
+    ...(r.forcedBy && { forced_by: r.forcedBy }),
+  })));
   await setOutput('protected-destroys', JSON.stringify(protectedDestroys));
   await setOutput('has-failures', String(failures.length > 0 || report.missing));
   await setOutput('failed-units', JSON.stringify(failures));

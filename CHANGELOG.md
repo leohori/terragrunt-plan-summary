@@ -4,6 +4,10 @@ All notable changes to this action. Versions follow [Semantic Versioning](https:
 
 ## [Unreleased]
 
+### Added
+
+- Each replace and destroy shows why: the attributes that force a replacement (`replace_paths`), or a taint, a `-replace`, `replace_triggered_by`, a removed resource block, a count index or `for_each` key that went away. It appears in the unit's resource list and in the protected destroy warning, and the `protected-destroys` output gets the optional `reason` and `forced_by` fields. Paths show attribute names and list indices only; map keys and set elements, which can hold values, appear as `[…]`. Lines for replaced and destroyed resources now end with the reason in parentheses.
+
 ## [0.6.0] - 2026-12-16
 
 ### Added

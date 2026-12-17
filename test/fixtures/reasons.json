@@ -1,0 +1,156 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.12.2",
+  "resource_changes": [
+    {
+      "address": "terraform_data.by_trigger",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "by_trigger",
+      "change": {
+        "actions": [
+          "delete",
+          "create"
+        ]
+      },
+      "action_reason": "replace_by_triggers"
+    },
+    {
+      "address": "terraform_data.cannot_update",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "cannot_update",
+      "change": {
+        "actions": [
+          "delete",
+          "create"
+        ],
+        "replace_paths": [
+          [
+            "triggers_replace"
+          ]
+        ]
+      },
+      "action_reason": "replace_because_cannot_update"
+    },
+    {
+      "address": "terraform_data.counted[0]",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "counted",
+      "change": {
+        "actions": [
+          "no-op"
+        ]
+      }
+    },
+    {
+      "address": "terraform_data.counted[1]",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "counted",
+      "change": {
+        "actions": [
+          "delete"
+        ]
+      },
+      "action_reason": "delete_because_count_index"
+    },
+    {
+      "address": "terraform_data.keyed[\"a\"]",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "keyed",
+      "change": {
+        "actions": [
+          "no-op"
+        ]
+      }
+    },
+    {
+      "address": "terraform_data.keyed[\"b\"]",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "keyed",
+      "change": {
+        "actions": [
+          "delete"
+        ]
+      },
+      "action_reason": "delete_because_each_key"
+    },
+    {
+      "address": "terraform_data.removed_from_config",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "removed_from_config",
+      "change": {
+        "actions": [
+          "delete"
+        ]
+      },
+      "action_reason": "delete_because_no_resource_config"
+    },
+    {
+      "address": "terraform_data.repeated",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "repeated",
+      "change": {
+        "actions": [
+          "no-op"
+        ]
+      }
+    },
+    {
+      "address": "terraform_data.requested",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "requested",
+      "change": {
+        "actions": [
+          "delete",
+          "create"
+        ]
+      },
+      "action_reason": "replace_by_request"
+    },
+    {
+      "address": "terraform_data.tainted",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "tainted",
+      "change": {
+        "actions": [
+          "delete",
+          "create"
+        ]
+      },
+      "action_reason": "replace_because_tainted"
+    },
+    {
+      "address": "terraform_data.trigger_src",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "trigger_src",
+      "change": {
+        "actions": [
+          "update"
+        ]
+      }
+    },
+    {
+      "address": "module.gone.terraform_data.inner",
+      "mode": "managed",
+      "type": "terraform_data",
+      "name": "inner",
+      "module_address": "module.gone",
+      "change": {
+        "actions": [
+          "delete"
+        ]
+      },
+      "action_reason": "delete_because_no_resource_config"
+    }
+  ]
+}
