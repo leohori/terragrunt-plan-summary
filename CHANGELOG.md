@@ -4,9 +4,11 @@ All notable changes to this action. Versions follow [Semantic Versioning](https:
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-16
+
 ### Added
 
-- `protected-resources` input: patterns on the resource type, address or previous address (`*` matches any characters), or the `aws-stateful` preset. Their destroys and replacements are named in the comment and in the new `protected-destroys` output, and `fail-on-destroy: protected` fails the step only on them.
+- `protected-resources` input: patterns on the resource type, address or previous address (`*` matches any characters), or the `aws-stateful` preset. Their destroys and replacements are named in the comment and in the new `protected-destroys` output, and `fail-on-destroy: protected` fails the step only on them. ([#11](https://github.com/leohori/terragrunt-plan-summary/pull/11))
 
 ## [0.4.0] - 2026-12-11
 
@@ -36,6 +38,7 @@ All notable changes to this action. Versions follow [Semantic Versioning](https:
 
 - First release: one sticky pull request comment built from the JSON plans of `terragrunt run --all plan --json-out-dir`, with a per-unit table, a destroy warning, the job summary and the `has-changes`, `has-destroys` and `changed-units` outputs.
 
+[0.5.0]: https://github.com/leohori/terragrunt-plan-summary/releases/tag/v0.5.0
 [0.4.0]: https://github.com/leohori/terragrunt-plan-summary/releases/tag/v0.4.0
 [0.3.0]: https://github.com/leohori/terragrunt-plan-summary/releases/tag/v0.3.0
 [0.2.0]: https://github.com/leohori/terragrunt-plan-summary/releases/tag/v0.2.0
