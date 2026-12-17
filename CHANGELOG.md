@@ -4,9 +4,15 @@ All notable changes to this action. Versions follow [Semantic Versioning](https:
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-16
+
 ### Added
 
-- `report-file` input: reads Terragrunt's run report (`--report-file`, JSON or CSV) and lists, at the top of the comment, the units whose plan failed or was skipped because a dependency failed, so missing changes no longer pass as "no changes". New input `fail-on-failed-units` (default `true`) and outputs `has-failures` and `failed-units`.
+- `report-file` input: reads Terragrunt's run report (`--report-file`, JSON or CSV) and lists, at the top of the comment, the units whose plan failed or was skipped because a dependency failed, so missing changes no longer pass as "no changes". New input `fail-on-failed-units` (default `true`) and outputs `has-failures` and `failed-units`. ([#13](https://github.com/leohori/terragrunt-plan-summary/pull/13))
+
+### Fixed
+
+- A malformed plan file no longer quotes its contents in the error, and the error annotation is escaped so a unit name cannot start another workflow command. ([#13](https://github.com/leohori/terragrunt-plan-summary/pull/13))
 
 ## [0.5.0] - 2026-12-16
 
@@ -42,6 +48,7 @@ All notable changes to this action. Versions follow [Semantic Versioning](https:
 
 - First release: one sticky pull request comment built from the JSON plans of `terragrunt run --all plan --json-out-dir`, with a per-unit table, a destroy warning, the job summary and the `has-changes`, `has-destroys` and `changed-units` outputs.
 
+[0.6.0]: https://github.com/leohori/terragrunt-plan-summary/releases/tag/v0.6.0
 [0.5.0]: https://github.com/leohori/terragrunt-plan-summary/releases/tag/v0.5.0
 [0.4.0]: https://github.com/leohori/terragrunt-plan-summary/releases/tag/v0.4.0
 [0.3.0]: https://github.com/leohori/terragrunt-plan-summary/releases/tag/v0.3.0
