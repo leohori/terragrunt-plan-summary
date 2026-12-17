@@ -81,3 +81,17 @@ jobs:
         run: |
           test "$OUTCOME" = failure
           test "$(jq -r '.[0].address' <<<"$PROTECTED")" = terraform_data.service
+      - id: report
+        uses: ./
+        continue-on-error: true
+        with:
+          plan-dir: test/fixtures/stack
+          comment: 'false'
+          report-file: test/fixtures/report/report.json
+      - name: Check that failed units failed the step
+        env:
+          OUTCOME: ${{ steps.report.outcome }}
+          FAILED: ${{ steps.report.outputs.failed-units }}
+        run: |
+          test "$OUTCOME" = failure
+          test "$(jq -r 'map(.unit) | join(",")' <<<"$FAILED")" = broken,downstream

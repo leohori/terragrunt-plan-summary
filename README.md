@@ -97,6 +97,28 @@ Changes are judged in the context of the whole plan: narrowing or merging open r
 
 To fail the check on findings, set `fail-on-security-findings: true`. To turn the checks off, set `security-checks: false`. The rules complement a static scanner such as checkov or tfsec, which reads the code, by reporting what the plan is about to change.
 
+### Units whose plan failed
+
+A unit that fails to plan leaves no plan file, and the units that depend on it are skipped, so their changes are silently missing from the summary. Pass Terragrunt's run report (`--report-file`, Terragrunt 0.81.2 or later; add `--experiment report` on versions where it is still an experiment) and the comment lists, at the top, every unit whose plan failed and every unit skipped because a dependency failed. The step then fails, after the comment is posted; set `fail-on-failed-units: false` to only report them. Let the plan step continue on error so the summary still runs:
+
+```yaml
+  - name: Plan
+    id: plan
+    continue-on-error: true
+    working-directory: live/dev
+    run: >-
+      terragrunt run --all --non-interactive
+      --report-file "$RUNNER_TEMP/report.json"
+      plan --json-out-dir "$RUNNER_TEMP/plans"
+
+  - uses: leohori/terragrunt-plan-summary@v0
+    with:
+      plan-dir: ${{ runner.temp }}/plans
+      report-file: ${{ runner.temp }}/report.json
+```
+
+Run the plan from the directory whose units the plans cover, so the report and `plan-dir` name units the same way. Error messages stay in the job log: they can quote variable values, so the comment never shows them.
+
 ## Inputs
 
 | Name | Default | Description |
@@ -108,6 +130,8 @@ To fail the check on findings, set `fail-on-security-findings: true`. To turn th
 | `comment` | `true` | With `false`, only the job summary is written. |
 | `fail-on-destroy` | `false` | `true` fails the step when a unit destroys or replaces a resource, `protected` only when one of `protected-resources` is destroyed or replaced. Outputs and the comment are still written. |
 | `protected-resources` | `''` | Patterns on the resource type, address or previous address (`*` matches any characters), or the `aws-stateful` preset. Their destroys and replacements are named in the comment. |
+| `report-file` | `''` | Terragrunt run report (`--report-file`, JSON or CSV). Units whose plan failed or was skipped are listed in the comment. |
+| `fail-on-failed-units` | `true` | Fail the step when the report lists a failed or skipped unit, or when `report-file` is set but missing. Outputs and the comment are still written. |
 | `security-checks` | `true` | Flag security-sensitive AWS changes. |
 | `fail-on-security-findings` | `false` | Fail the step when the plan has security findings. Outputs and the comment are still written. |
 | `comment-author` | `github-actions[bot]` | Login that owns the comment. Only its comments are updated; set it when `github-token` is a PAT or an App token. |
@@ -121,6 +145,8 @@ To fail the check on findings, set `fail-on-security-findings: true`. To turn th
 | `has-destroys` | `true` when at least one unit destroys or replaces a resource. |
 | `changed-units` | JSON array of the units with changes. |
 | `protected-destroys` | JSON array of the protected resources destroyed or replaced, each with `unit`, `address` and `action`. |
+| `has-failures` | `true` when the run report lists a failed or skipped unit, or is missing. |
+| `failed-units` | JSON array of the failed or skipped units, each with `unit`, `result` (`failed` or `early exit`) and, for a skipped unit, the `dependency` directory that failed; `ref` is set for runs over git refs. |
 | `has-security-findings` | `true` when the plan has at least one security-sensitive change. |
 | `security-findings` | JSON array of findings, each with `unit`, `address`, `category` and `message`. |
 

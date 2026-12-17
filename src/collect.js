@@ -24,7 +24,7 @@ export async function findPlanFiles(root, fileName) {
     await walk(root);
   } catch (err) {
     if (err.code === 'ENOENT' && err.path === root) {
-      throw new Error(`plan-dir ${root} does not exist. Did the plan step run with --json-out-dir?`);
+      throw Object.assign(new Error(`plan-dir ${root} does not exist. Did the plan step run with --json-out-dir?`), { code: 'NO_PLAN_DIR' });
     }
     throw err;
   }
@@ -35,7 +35,8 @@ export async function loadPlan(file) {
   const raw = await readFile(file, 'utf8');
   try {
     return JSON.parse(raw);
-  } catch (err) {
-    throw new Error(`${file} is not valid JSON: ${err.message}`);
+  } catch {
+    // The parser's message quotes the input, which can hold sensitive plan values.
+    throw new Error(`${file} is not valid JSON.`);
   }
 }

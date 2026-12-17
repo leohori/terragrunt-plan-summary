@@ -1,0 +1,7 @@
+Name,Started,Ended,Result,Reason,Cause
+app,2026-12-16T10:00:00Z,2026-12-16T10:00:04Z,succeeded,,
+broken,2026-12-16T10:00:00Z,2026-12-16T10:00:02Z,failed,run error,"Error: Reference to undeclared input variable
+
+on main.tf line 2, in resource ""terraform_data"" ""x"":"
+downstream,2026-12-16T10:00:02Z,2026-12-16T10:00:02Z,early exit,ancestor error,broken
+network,2026-12-16T10:00:00Z,2026-12-16T10:00:05Z,succeeded,,

@@ -4,6 +4,10 @@ All notable changes to this action. Versions follow [Semantic Versioning](https:
 
 ## [Unreleased]
 
+### Added
+
+- `report-file` input: reads Terragrunt's run report (`--report-file`, JSON or CSV) and lists, at the top of the comment, the units whose plan failed or was skipped because a dependency failed, so missing changes no longer pass as "no changes". New input `fail-on-failed-units` (default `true`) and outputs `has-failures` and `failed-units`.
+
 ## [0.5.0] - 2026-12-16
 
 ### Added

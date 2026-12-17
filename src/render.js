@@ -60,19 +60,44 @@ function planInfo(units) {
   return `<sub>${parts.join(' · ')}</sub>`;
 }
 
-export function render(units, { title, marker, maxBody = MAX_COMMENT, truncatedHint = '' }) {
+// Units from the run report whose plan failed or never ran. Their changes are missing, so the
+// note goes first and is never cut.
+function failureNote(failures, cap, reportMissing, planned) {
+  if (reportMissing) {
+    return ['> [!IMPORTANT]', '> **The Terragrunt run report was not found**, so units whose plan failed may be missing from this summary.', ''];
+  }
+  if (!failures.length) return [];
+  const n = failures.length;
+  const ref = (f) => (f.ref ? ` at ${code(f.ref, { table: false })}` : '');
+  const why = (f) => {
+    if (f.result === 'failed' && planned.has(f.unit)) return 'the run failed after the plan was written, so the plan below may be incomplete. See the job log.';
+    if (f.result === 'failed') return 'the plan failed. See the job log.';
+    if (f.dependency) return `skipped because its dependency ${code(f.dependency, { table: false })} failed.`;
+    return 'skipped because a dependency failed.';
+  };
+  return [
+    '> [!IMPORTANT]',
+    `> **${n} unit${n === 1 ? '' : 's'} did not finish the plan**, so ${n === 1 ? 'its' : 'their'} changes are missing from this summary:`,
+    ...failures.slice(0, cap).map((f) => `> - ${code(f.unit, { table: false })}${ref(f)}: ${why(f)}`),
+    ...(n > cap ? [`> - …and ${n - cap} more. See the \`failed-units\` output.`] : []),
+    '',
+  ];
+}
+
+export function render(units, { title, marker, maxBody = MAX_COMMENT, truncatedHint = '', failures = [], reportMissing = false }) {
   const changed = units.filter((u) => u.summary.hasChanges);
   const unchanged = units.filter((u) => !u.summary.hasChanges);
   const destroys = changed.some((u) => u.summary.delete || u.summary.replace);
   const jobSummary = maxBody > MAX_COMMENT;
 
-  const head = [`<!-- ${marker} -->`, `### ${title}`, ''];
+  const head = [`<!-- ${marker} -->`, `### ${title}`, '', ...failureNote(failures, jobSummary ? 50 : 10, reportMissing, new Set(units.map((u) => u.unit)))];
 
   if (units.length === 0) {
-    return [...head, 'No plan files were found.'].join('\n');
+    return [...head, failures.length ? 'No unit finished the plan.' : 'No plan files were found.'].join('\n');
   }
   if (changed.length === 0) {
-    return [...head, `No changes in ${units.length} unit${units.length === 1 ? '' : 's'}.`, '', planInfo(units)].join('\n');
+    const scope = failures.length ? ` the ${units.length} unit${units.length === 1 ? '' : 's'} that finished the plan` : ` ${units.length} unit${units.length === 1 ? '' : 's'}`;
+    return [...head, `No changes in${scope}.`, '', planInfo(units)].join('\n');
   }
 
   const truncated = `\n\n_Output truncated: too many changes to fit.${truncatedHint ? ` ${truncatedHint}` : ''}_`;
@@ -102,7 +127,7 @@ export function render(units, { title, marker, maxBody = MAX_COMMENT, truncatedH
   // GitHub counts the step summary limit in bytes, so measure bytes for both limits.
   let text = [
     ...head,
-    `**${changed.length}** of ${units.length} units have changes.`,
+    `**${changed.length}** of ${units.length} ${failures.length ? 'planned ' : ''}units have changes.`,
     '',
     planInfo(units),
     '',

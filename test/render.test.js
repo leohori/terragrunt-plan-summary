@@ -154,3 +154,40 @@ test('a pipe in a protected address shows as is in the warning list', () => {
   const summary = summarizePlan({ resource_changes: [{ address: 'module.db["a|b"].aws_db_instance.this', type: 'aws_db_instance', change: { actions: ['delete'] } }] }, { protectedPatterns: ['aws_db_instance'] });
   assert.match(render([{ unit: 'live/x', summary }], opts), /> - `module\.db\["a\|b"\]\.aws_db_instance\.this` in `live\/x` \(delete\)/);
 });
+
+test('lists units that did not finish the plan before the unit table', () => {
+  const failures = [
+    { unit: 'broken', result: 'failed' },
+    { unit: 'downstream', result: 'early exit', dependency: 'broken' },
+    { unit: 'orphan', result: 'early exit' },
+  ];
+  const md = render([unit('app', [['create']])], { title: 'Plan', marker: 'm', failures });
+  assert.match(md, /> \[!IMPORTANT\]\n> \*\*3 units did not finish the plan\*\*/);
+  assert.match(md, /> - `broken`: the plan failed\. See the job log\./);
+  assert.match(md, /> - `downstream`: skipped because its dependency `broken` failed\./);
+  assert.match(md, /> - `orphan`: skipped because a dependency failed\./);
+  assert.match(md, /\*\*1\*\* of 1 planned units have changes/);
+  assert.ok(md.indexOf('[!IMPORTANT]') < md.indexOf('| Unit |'));
+});
+
+test('a run with failures never claims there are no changes', () => {
+  const failures = [{ unit: 'broken', result: 'failed' }];
+  assert.match(render([unit('app', [])], { title: 'Plan', marker: 'm', failures }), /No changes in the 1 unit that finished the plan\./);
+  assert.match(render([], { title: 'Plan', marker: 'm', failures }), /\*\*1 unit did not finish the plan\*\*, so its changes[\s\S]*No unit finished the plan\./);
+  assert.match(render([], { title: 'Plan', marker: 'm', reportMissing: true }), /run report was not found/);
+});
+
+test('caps the failure list in the comment, not in the job summary', () => {
+  const failures = Array.from({ length: 12 }, (_, i) => ({ unit: `u${i}`, result: 'failed' }));
+  const comment = render([unit('app', [['create']])], { title: 'Plan', marker: 'm', failures });
+  assert.equal(comment.match(/: the plan failed/g).length, 10);
+  assert.match(comment, /…and 2 more\. See the `failed-units` output\./);
+  const full = render([unit('app', [['create']])], { title: 'Plan', marker: 'm', failures, maxBody: 1000000 });
+  assert.equal(full.match(/: the plan failed/g).length, 12);
+});
+
+test('a failed unit that still wrote a plan is not called missing', () => {
+  const md = render([unit('app', [['create']])], { title: 'Plan', marker: 'm', failures: [{ unit: 'app', result: 'failed' }, { unit: 'x', result: 'failed', ref: 'main' }] });
+  assert.match(md, /> - `app`: the run failed after the plan was written/);
+  assert.match(md, /> - `x` at `main`: the plan failed\./);
+});

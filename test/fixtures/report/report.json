@@ -1,0 +1,8 @@
+[
+  {"Name": "app", "Started": "2026-12-16T10:00:00Z", "Ended": "2026-12-16T10:00:04Z", "Result": "succeeded"},
+  {"Name": "broken", "Started": "2026-12-16T10:00:00Z", "Ended": "2026-12-16T10:00:02Z", "Result": "failed", "Reason": "run error", "Cause": "Reference to undeclared input variable"},
+  {"Name": "downstream", "Started": "2026-12-16T10:00:02Z", "Ended": "2026-12-16T10:00:02Z", "Result": "early exit", "Reason": "ancestor error", "Cause": "broken"},
+  {"Name": "empty", "Started": "2026-12-16T10:00:00Z", "Ended": "2026-12-16T10:00:03Z", "Result": "succeeded"},
+  {"Name": "legacy", "Started": "2026-12-16T10:00:00Z", "Ended": "2026-12-16T10:00:00Z", "Result": "excluded", "Reason": "exclude block"},
+  {"Name": "network", "Started": "2026-12-16T10:00:00Z", "Ended": "2026-12-16T10:00:05Z", "Result": "succeeded"}
+]
